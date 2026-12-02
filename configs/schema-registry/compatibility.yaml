@@ -1,0 +1,38 @@
+apiVersion: galaxy.perpetus.io/v1
+kind: SchemaRegistry
+metadata:
+  name: gateway-schema-registry
+spec:
+  compatibility: backward
+  schemas:
+    - schemas/gateway.user.authenticated.v1.schema.json
+    - schemas/gateway.device.registered.v1.schema.json
+    - schemas/gateway.workspace.created.v1.schema.json
+    - schemas/gateway.workspace.cloned.v1.schema.json
+    - schemas/gateway.thin_client.enrolled.v1.schema.json
+    - schemas/gateway.access_grant.changed.v1.schema.json
+    - schemas/gateway.audit.recorded.v1.schema.json
+    - schemas/gateway.mcp.broker_tools.v1.schema.json
+    - schemas/gateway.mcp.credential_binding.created.v1.schema.json
+    - schemas/gateway.mcp.credential_binding.rotated.v1.schema.json
+    - schemas/gateway.mcp.credential_binding.revoked.v1.schema.json
+    - schemas/gateway.mcp.oauth.authorization_started.v1.schema.json
+    - schemas/gateway.mcp.oauth.authorization_completed.v1.schema.json
+    - schemas/gateway.mcp.server.created.v1.schema.json
+    - schemas/gateway.mcp.server.updated.v1.schema.json
+    - schemas/gateway.mcp.server.status_changed.v1.schema.json
+    - schemas/gateway.mcp.policy.created.v1.schema.json
+    - schemas/gateway.mcp.policy.updated.v1.schema.json
+    - schemas/gateway.mcp.catalog.refreshed.v1.schema.json
+    - schemas/gateway.mcp.action.prepared.v1.schema.json
+    - schemas/gateway.mcp.action.executed.v1.schema.json
+    - schemas/gateway.mcp.tool.revision_created.v1.schema.json
+    - schemas/gateway.mcp.tool.classification_changed.v1.schema.json
+    - schemas/gateway.mcp.tool.exposure_changed.v1.schema.json
+    - schemas/gateway.mcp.invocation.started.v1.schema.json
+    - schemas/gateway.mcp.invocation.completed.v1.schema.json
+    - schemas/gateway.mcp.invocation.failed.v1.schema.json
+    - schemas/gateway.mcp.projection.published.v1.schema.json
+    - schemas/gateway.mcp.runtime.connected.v1.schema.json
+    - schemas/gateway.mcp.runtime.disconnected.v1.schema.json
+    - schemas/gateway.mcp.thin_client_protocol.v1.schema.json

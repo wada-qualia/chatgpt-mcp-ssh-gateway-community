@@ -1,0 +1,163 @@
+openapi: 3.1.0
+info:
+  title: ChatGPT Gateway SSH Device Groups
+  version: 1.0.0
+  description: |
+    User-scoped Many-to-Many SSH device membership. Group names do not grant SSH
+    execution capabilities. Device IDs, device credentials and the legacy flat
+    MCP ssh_devices field remain unchanged.
+security:
+  - gatewayBearer: []
+paths:
+  /api/device-groups:
+    get:
+      operationId: listSshDeviceGroups
+      responses:
+        '200':
+          description: Authenticated user's persisted groups.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Group'
+        '401': {description: Authentication required.}
+    post:
+      operationId: createSshDeviceGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupCreate'
+      responses:
+        '201':
+          description: Created group, initially without memberships.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '409': {description: Duplicate group name for the same owner.}
+        '422': {description: Invalid group name or description.}
+  /api/device-groups/{group_id}:
+    parameters:
+      - $ref: '#/components/parameters/groupId'
+    patch:
+      operationId: updateSshDeviceGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupUpdate'
+      responses:
+        '200':
+          description: Updated group with unchanged membership.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '404': {description: Group not found or not owned by the caller.}
+        '409': {description: Duplicate group name for the same owner.}
+    delete:
+      operationId: deleteSshDeviceGroup
+      description: Deletes the group and its memberships, never SSH devices.
+      responses:
+        '200':
+          description: Group deleted, device records and secrets preserved.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean, const: true}
+                required: [ok]
+        '404': {description: Group not found or not owned by the caller.}
+  /api/device-groups/{group_id}/devices:
+    parameters:
+      - $ref: '#/components/parameters/groupId'
+    put:
+      operationId: replaceSshDeviceGroupMembership
+      description: |
+        Atomically replaces the group's memberships. Every device must be a
+        caller-owned SSH device. The same device may belong to other groups.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                device_ids:
+                  type: array
+                  maxItems: 10000
+                  uniqueItems: true
+                  items: {type: string}
+              required: [device_ids]
+      responses:
+        '200':
+          description: Group membership replaced.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '404': {description: Group not found or not owned by the caller.}
+        '422': {description: Duplicate, foreign or unknown SSH device ID.}
+components:
+  securitySchemes:
+    gatewayBearer: {type: http, scheme: bearer}
+  parameters:
+    groupId:
+      name: group_id
+      in: path
+      required: true
+      schema: {type: string}
+  schemas:
+    GroupCreate:
+      type: object
+      properties:
+        name: {type: string, minLength: 1, maxLength: 160}
+        description: {type: [string, 'null'], maxLength: 1000}
+      required: [name]
+    GroupUpdate:
+      type: object
+      properties:
+        name: {type: [string, 'null'], minLength: 1, maxLength: 160}
+        description: {type: [string, 'null'], maxLength: 1000}
+    Group:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string}
+        name: {type: string}
+        description: {type: [string, 'null']}
+        device_ids:
+          type: array
+          items: {type: string}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+      required: [id, name, description, device_ids, created_at, updated_at]
+    SshDeviceResource:
+      type: object
+      description: Existing non-secret SSH metadata, usable by ssh_device_* tools.
+      properties:
+        device_id: {type: string}
+        name: {type: string}
+        host: {type: string}
+        port: {type: integer}
+        username: {type: string}
+        auth_type: {type: string}
+        status: {type: string}
+      required: [device_id, name, host, port, username, auth_type, status]
+    McpSshDeviceGroup:
+      type: object
+      description: Element of list_resources.structuredContent.ssh_device_tree.
+      properties:
+        group_id: {type: [string, 'null']}
+        name: {type: string}
+        description: {type: [string, 'null']}
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/SshDeviceResource'
+      required: [group_id, name, description, devices]

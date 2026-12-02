@@ -1,0 +1,1521 @@
+openapi: 3.1.0
+info:
+  title: ChatGPT MCP SSH Gateway API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: Health status
+  /ready:
+    get:
+      operationId: ready
+      responses:
+        '200':
+          description: Readiness status
+  /auth/login:
+    get:
+      operationId: authLogin
+      responses:
+        '307':
+          description: Redirect to Keycloak or dev callback
+  /auth/callback:
+    get:
+      operationId: authCallback
+      responses:
+        '307':
+          description: Session established
+  /auth/me:
+    get:
+      operationId: authMe
+      responses:
+        '200':
+          description: Current user
+  /auth/logout:
+    post:
+      operationId: authLogout
+      responses:
+        '200':
+          description: Session cleared
+  /.well-known/oauth-protected-resource:
+    get:
+      operationId: oauthProtectedResource
+      responses:
+        '200':
+          description: OAuth protected-resource metadata
+  /.well-known/oauth-protected-resource/mcp:
+    get:
+      operationId: oauthProtectedResourceMcp
+      responses:
+        '200':
+          description: MCP protected-resource metadata
+  /.well-known/oauth-authorization-server:
+    get:
+      operationId: oauthAuthorizationServer
+      responses:
+        '200':
+          description: OAuth authorization-server metadata
+  /oauth/register:
+    post:
+      operationId: oauthRegister
+      responses:
+        '201':
+          description: Dynamic client registration
+  /oauth/authorize:
+    get:
+      operationId: oauthAuthorize
+      responses:
+        '307':
+          description: Redirect with authorization code
+  /oauth/token:
+    post:
+      operationId: oauthToken
+      responses:
+        '200':
+          description: Access token response
+  /oauth/revoke:
+    post:
+      operationId: oauthRevoke
+      responses:
+        '200':
+          description: Token revoked
+  /mcp:
+    post:
+      operationId: mcp
+      responses:
+        '200':
+          description: JSON-RPC MCP facade response
+  /api/devices:
+    get:
+      operationId: listDevices
+      responses:
+        '200':
+          description: Devices
+    post:
+      operationId: createDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceCreate'
+      responses:
+        '201':
+          description: Device registered
+  /api/devices/{device_id}:
+    patch:
+      operationId: updateDevice
+      parameters:
+        - name: device_id
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceUpdate'
+      responses:
+        '200':
+          description: Updated device without credential values
+  /api/docker/images:
+    get:
+      operationId: listDockerImages
+      responses:
+        '200':
+          description: Allowlisted images
+  /api/docker/workspaces:
+    get:
+      operationId: listWorkspaces
+      responses:
+        '200':
+          description: Docker workspaces
+    post:
+      operationId: createWorkspace
+      responses:
+        '201':
+          description: Workspace created
+  /api/docker/workspaces/clone:
+    post:
+      operationId: cloneWorkspace
+      responses:
+        '201':
+          description: Workspace cloned
+  /api/thin-clients:
+    get:
+      operationId: listThinClients
+      responses:
+        '200':
+          description: Thin clients
+  /api/thin-clients/device-code:
+    post:
+      operationId: thinClientDeviceCode
+      responses:
+        '201':
+          description: Device code issued
+  /api/thin-clients/token:
+    post:
+      operationId: thinClientToken
+      responses:
+        '200':
+          description: Thin-client token response
+  /api/thin-clients/register:
+    post:
+      operationId: registerThinClient
+      responses:
+        '201':
+          description: Thin client enrolled
+  /api/chat-contexts/v1/operator/contexts:
+    get:
+      operationId: listOperatorChatContexts
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 200
+      responses:
+        '200':
+          description: Owner-scoped identified ChatGPT contexts and activity counts
+        '401':
+          description: Authentication required
+        '403':
+          description: Policy denied
+  /api/command-sessions:
+    get:
+      operationId: listCommandSessions
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Command monitoring sessions
+  /api/command-sessions/{session_id}:
+    get:
+      operationId: getCommandSession
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Command monitoring session
+  /api/command-sessions/{session_id}/output:
+    get:
+      operationId: getCommandSessionOutput
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: start_line
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: tail
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Windowed command output with agent context markers
+  /api/command-sessions/{session_id}/terminate:
+    post:
+      operationId: terminateCommandSession
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Command session terminated
+  /api/command-sessions/{session_id}/tool-calls:
+    get:
+      operationId: listCommandSessionToolCalls
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent tool calls linked to a command session
+  /api/access/grants:
+    get:
+      operationId: listAccessGrants
+      responses:
+        '200':
+          description: Access grants
+    post:
+      operationId: createAccessGrant
+      responses:
+        '201':
+          description: Access grant created
+  /api/access/grants/{grant_id}/revoke:
+    post:
+      operationId: revokeAccessGrant
+      parameters:
+        - name: grant_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Access grant revoked or already revoked
+        '404':
+          description: Access grant not found
+        '409':
+          description: Access grant cannot transition to revoked
+  /api/audit/events:
+    get:
+      operationId: listAuditEvents
+      responses:
+        '200':
+          description: Audit events
+  /api/agent-collaboration/agents:
+    get:
+      operationId: listAgentInstances
+      parameters:
+        - name: room_id
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Tenant-scoped agent instances
+    post:
+      operationId: registerAgentInstance
+      responses:
+        '201':
+          description: Agent instance registered or refreshed
+  /api/agent-collaboration/agents/{agent_id}/heartbeat:
+    post:
+      operationId: heartbeatAgentInstance
+      parameters:
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent heartbeat accepted
+  /api/agent-collaboration/agents/{agent_id}/unregister:
+    post:
+      operationId: unregisterAgentInstance
+      parameters:
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent marked offline
+  /api/agent-collaboration/rooms:
+    get:
+      operationId: listCollaborationRooms
+      responses:
+        '200':
+          description: Tenant-scoped collaboration rooms
+    post:
+      operationId: createCollaborationRoom
+      responses:
+        '201':
+          description: Collaboration room created idempotently
+  /api/agent-collaboration/rooms/{room_id}/join:
+    post:
+      operationId: joinCollaborationRoom
+      parameters:
+        - name: room_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent joined the room
+  /api/agent-collaboration/rooms/{room_id}/snapshot:
+    get:
+      operationId: getCollaborationRoomSnapshot
+      parameters:
+        - name: room_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Room agents, work items, recent messages and commands
+  /api/agent-collaboration/messages:
+    post:
+      operationId: sendAgentMessage
+      responses:
+        '201':
+          description: Durable message and delivery records created idempotently
+  /api/agent-collaboration/messages/inbox:
+    get:
+      operationId: readAgentInbox
+      parameters:
+        - name: agent_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: after_message_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Unacknowledged messages with at-least-once redelivery
+  /api/agent-collaboration/messages/{message_id}/ack:
+    post:
+      operationId: acknowledgeAgentMessage
+      parameters:
+        - name: message_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: agent_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Message delivery acknowledged
+  /api/agent-collaboration/commands:
+    post:
+      operationId: issueAgentCommand
+      responses:
+        '201':
+          description: Durable non-executing command issued idempotently
+  /api/agent-collaboration/commands/inbox:
+    get:
+      operationId: listAgentCommands
+      parameters:
+        - name: agent_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Commands addressed to one agent
+  /api/agent-collaboration/commands/{command_id}/ack:
+    post:
+      operationId: acknowledgeAgentCommand
+      parameters:
+        - name: command_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: agent_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Command delivery acknowledged
+  /api/agent-collaboration/commands/{command_id}/accept:
+    post:
+      operationId: acceptAgentCommand
+      parameters:
+        - name: command_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: agent_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Command accepted without automatic execution
+  /api/agent-collaboration/commands/{command_id}/reject:
+    post:
+      operationId: rejectAgentCommand
+      parameters:
+        - name: command_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: agent_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Command rejected
+  /api/agent-collaboration/commands/{command_id}/complete:
+    post:
+      operationId: completeAgentCommand
+      parameters:
+        - name: command_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: agent_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Accepted command completed or failed
+  /api/agent-collaboration/commands/{command_id}/cancel:
+    post:
+      operationId: cancelAgentCommand
+      parameters:
+        - name: command_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: issuer_agent_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Issuer cancelled a nonterminal command
+  /api/agent-collaboration/work-items:
+    get:
+      operationId: listAgentWorkItems
+      parameters:
+        - name: room_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Work items in one collaboration room
+    post:
+      operationId: createAgentWorkItem
+      responses:
+        '201':
+          description: Work item created idempotently
+  /api/agent-collaboration/work-items/{work_item_id}/claim:
+    post:
+      operationId: claimAgentWorkItem
+      parameters:
+        - name: work_item_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Work item atomically claimed with optimistic version checking
+  /api/agent-collaboration/work-items/{work_item_id}:
+    patch:
+      operationId: updateAgentWorkItem
+      parameters:
+        - name: work_item_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Assigned work item updated with optimistic version checking
+  /api/agent-coordination/leases:
+    get:
+      operationId: listResourceLeases
+      responses:
+        '200':
+          description: Tenant-scoped resource leases with stale lease expiry
+    post:
+      operationId: acquireResourceLease
+      responses:
+        '201':
+          description: Path or glob reservation acquired with a monotonic fencing token
+  /api/agent-coordination/leases/{lease_id}/renew:
+    post:
+      operationId: renewResourceLease
+      parameters:
+        - name: lease_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Active lease renewed after holder and fencing-token validation
+  /api/agent-coordination/leases/{lease_id}/release:
+    post:
+      operationId: releaseResourceLease
+      parameters:
+        - name: lease_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lease released or coordinator-revoked
+  /api/agent-coordination/conflicts/detect:
+    post:
+      operationId: detectAgentFileConflicts
+      responses:
+        '200':
+          description: Hard and potential FileChangeSet conflicts
+  /api/agent-coordination/handoffs:
+    get:
+      operationId: listAgentHandoffs
+      responses:
+        '200':
+          description: Tenant-scoped handoff barriers
+    post:
+      operationId: createAgentHandoff
+      responses:
+        '201':
+          description: Handoff barrier bound to lease, fence and file-change evidence
+  /api/agent-coordination/handoffs/{handoff_id}/ready:
+    post:
+      operationId: markAgentHandoffReady
+      parameters:
+        - name: handoff_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Handoff marked ready after source evidence validation
+  /api/agent-coordination/handoffs/{handoff_id}/accept:
+    post:
+      operationId: acceptAgentHandoff
+      parameters:
+        - name: handoff_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Released and conflict-free handoff accepted
+  /api/agent-coordination/integrations:
+    get:
+      operationId: listAgentIntegrations
+      responses:
+        '200':
+          description: Coordinator integration records
+    post:
+      operationId: createAgentIntegration
+      responses:
+        '201':
+          description: Coordinator-only integration review created without implicit Git mutation
+  /api/agent-coordination/integrations/{integration_id}:
+    patch:
+      operationId: updateAgentIntegration
+      parameters:
+        - name: integration_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Integration decision updated with optimistic version checking
+  /api/operations/outbox:
+    get:
+      operationId: listOutboxEvents
+      responses:
+        '200':
+          description: Filtered transactional outbox rows for administrators and auditors
+  /api/operations/outbox/{event_id}:
+    get:
+      operationId: getOutboxEvent
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Transactional outbox event
+  /api/operations/outbox/{event_id}/attempts:
+    get:
+      operationId: listOutboxDeliveryAttempts
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Immutable publish-attempt history
+  /api/operations/outbox/{event_id}/replay:
+    post:
+      operationId: replayOutboxEvent
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Terminal outbox event returned to pending state with audit evidence
+  /api/operations/outbox/{event_id}/cancel:
+    post:
+      operationId: cancelOutboxEvent
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Unpublished outbox event cancelled with audit evidence
+  /api/operations/outbox/drain:
+    post:
+      operationId: drainOutbox
+      responses:
+        '200':
+          description: One bounded publisher iteration
+  /api/operations/metrics:
+    get:
+      operationId: getGatewayOperationsMetrics
+      responses:
+        '200':
+          description: JSON outbox, replica and realtime routing metrics
+  /api/operations/replicas:
+    get:
+      operationId: listGatewayReplicas
+      responses:
+        '200':
+          description: Registered gateway replicas and heartbeat state
+  /api/operations/realtime-routes:
+    get:
+      operationId: listRealtimeRoutes
+      responses:
+        '200':
+          description: Durable target-to-replica routing records
+  /api/agent-realtime/notifications:
+    get:
+      operationId: listAgentRealtimeNotifications
+      responses:
+        '200':
+          description: Durable realtime notification fallback inbox
+  /api/agent-realtime/notifications/{notification_id}/ack:
+    post:
+      operationId: acknowledgeAgentRealtimeNotification
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notification acknowledged by its tenant-scoped target agent
+  /metrics:
+    get:
+      operationId: getPrometheusMetrics
+      responses:
+        '200':
+          description: Prometheus text exposition for outbox, replicas and routes
+  /api/agent-autonomy/policies:
+    get:
+      operationId: listAutonomyPolicies
+      responses:
+        '200': {description: Tenant-scoped autonomy policies}
+    post:
+      operationId: createAutonomyPolicy
+      responses:
+        '201': {description: Fail-closed room autonomy policy created}
+  /api/agent-autonomy/policies/{policy_id}:
+    patch:
+      operationId: updateAutonomyPolicy
+      responses:
+        '200': {description: Policy updated with version and generation fencing}
+  /api/agent-autonomy/policies/{policy_id}/assignment-cycle:
+    post:
+      operationId: runAutonomyAssignmentCycle
+      responses:
+        '200': {description: One bounded capability-based assignment cycle}
+  /api/agent-autonomy/policies/{policy_id}/recovery-cycle:
+    post:
+      operationId: runAutonomyRecoveryCycle
+      responses:
+        '200': {description: One bounded recovery command issuance cycle}
+  /api/agent-autonomy/assignments:
+    get:
+      operationId: listAutonomyAssignments
+      responses:
+        '200': {description: Assignment proposals and applied decisions}
+  /api/agent-autonomy/assignments/{assignment_id}/apply:
+    post:
+      operationId: applyAutonomyAssignment
+      responses:
+        '200': {description: Suggested assignment applied after CAS checks}
+  /api/agent-autonomy/controls:
+    get:
+      operationId: listAutonomyControls
+      responses:
+        '200': {description: Effective hierarchical autonomy control state}
+    post:
+      operationId: setAutonomyControl
+      responses:
+        '200': {description: Administrator pause kill or resume operation}
+  /api/agent-autonomy/overrides:
+    get:
+      operationId: listAutonomyOverrides
+      responses:
+        '200': {description: Immutable operator override history}
+    post:
+      operationId: applyAutonomyOverride
+      responses:
+        '201': {description: Audited force assignment or revocation override}
+  /api/agent-autonomy/approvals:
+    get:
+      operationId: listAutonomyApprovalRequests
+      responses:
+        '200': {description: Exact-payload approval requests and votes}
+    post:
+      operationId: createAutonomyApprovalRequest
+      responses:
+        '201': {description: Quorum request bound to policy executor and payload hash}
+  /api/agent-autonomy/affine/v1/approvals/{request_id}/votes:
+    post:
+      operationId: castAffineApprovalVote
+      parameters:
+        - in: header
+          name: X-AFFiNE-Approval-Assertion
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 8192}
+      responses:
+        '200': {description: Canonical approval state after an AFFiNE-delegated reviewer vote}
+        '401': {description: Invalid expired or payload-mismatched AFFiNE assertion}
+        '403': {description: Unmapped or unauthorized reviewer}
+        '404': {description: Bridge disabled or approval is not AFFiNE-targeted}
+  /api/agent-autonomy/approvals/{request_id}/votes:
+    post:
+      operationId: castAutonomyApprovalVote
+      responses:
+        '200': {description: Immutable independent approval or rejection vote}
+  /api/agent-autonomy/approvals/{request_id}/permit:
+    post:
+      operationId: issueAutonomyExecutionPermit
+      responses:
+        '201': {description: Short-lived single-use execution permit}
+  /api/agent-autonomy/permits:
+    get:
+      operationId: listAutonomyExecutionPermits
+      responses:
+        '200': {description: Tenant-scoped permit lifecycle}
+  /api/agent-autonomy/permits/{permit_id}/claim:
+    post:
+      operationId: claimAutonomyExecutionPermit
+      responses:
+        '200': {description: Exact executor claims a fenced permit}
+  /api/agent-autonomy/receipts:
+    get:
+      operationId: listAutonomyActionReceipts
+      responses:
+        '200': {description: Immutable privileged-action receipts}
+    post:
+      operationId: recordAutonomyActionReceipt
+      responses:
+        '201': {description: Claimed permit consumed by a hashed result receipt}
+  /api/agent-autonomy/recoveries:
+    get:
+      operationId: listAutonomyRecoveryLoops
+      responses:
+        '200': {description: Bounded recovery loops and attempt evidence}
+    post:
+      operationId: createAutonomyRecoveryLoop
+      responses:
+        '201': {description: Recovery loop created without direct execution}
+  /api/agent-autonomy/recoveries/{loop_id}/outcome:
+    post:
+      operationId: recordAutonomyRecoveryOutcome
+      responses:
+        '200': {description: Recovery attempt retried completed or exhausted}
+  /api/agent-autonomy/metrics:
+    get:
+      operationId: getAutonomyMetrics
+      responses:
+        '200': {description: Tenant-scoped autonomy metrics}
+  /api/registry/activity/sessions:
+    get:
+      operationId: listRegistryActivitySessions
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated command-session history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/activity/tool-calls:
+    get:
+      operationId: listRegistryActivityToolCalls
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated agent tool-call history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/activity/deliveries:
+    get:
+      operationId: listRegistryActivityDeliveries
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated command-output delivery history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/activity/file-changes:
+    get:
+      operationId: listRegistryActivityFileChanges
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated file-change history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/activity/audit-events:
+    get:
+      operationId: listRegistryActivityAuditEvents
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated audit-event history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/collaboration/rooms:
+    get:
+      operationId: listRegistryCollaborationRooms
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated collaboration-room registry}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/collaboration/agents:
+    get:
+      operationId: listRegistryCollaborationAgents
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated agent registry}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/collaboration/messages:
+    get:
+      operationId: listRegistryCollaborationMessages
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated message history with delivery evidence}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/collaboration/commands:
+    get:
+      operationId: listRegistryCollaborationCommands
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated durable agent-command history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/collaboration/work-items:
+    get:
+      operationId: listRegistryCollaborationWorkItems
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated work-item registry}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/coordination/leases:
+    get:
+      operationId: listRegistryCoordinationLeases
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated resource-lease registry}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/coordination/handoffs:
+    get:
+      operationId: listRegistryCoordinationHandoffs
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated handoff-barrier registry}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/coordination/integrations:
+    get:
+      operationId: listRegistryCoordinationIntegrations
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated integration-decision registry}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/autonomy/policies:
+    get:
+      operationId: listRegistryAutonomyPolicies
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated autonomy-policy registry}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/autonomy/controls:
+    get:
+      operationId: listRegistryAutonomyControls
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated autonomy-control registry}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/autonomy/overrides:
+    get:
+      operationId: listRegistryAutonomyOverrides
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated immutable operator-override history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/autonomy/assignments:
+    get:
+      operationId: listRegistryAutonomyAssignments
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated autonomy-assignment history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/autonomy/approvals:
+    get:
+      operationId: listRegistryAutonomyApprovals
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated approval requests with batched votes}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/autonomy/permits:
+    get:
+      operationId: listRegistryAutonomyPermits
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated execution-permit registry}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/autonomy/receipts:
+    get:
+      operationId: listRegistryAutonomyReceipts
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated action-receipt history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/autonomy/recoveries:
+    get:
+      operationId: listRegistryAutonomyRecoveries
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated recovery-loop history}
+        '400': {description: Invalid pagination cursor}
+  /api/registry/operations/outbox:
+    get:
+      operationId: listRegistryOperationsOutbox
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated outbox events with batched delivery attempts}
+        '400': {description: Invalid pagination cursor}
+        '403': {description: Policy denied}
+  /api/registry/operations/outbox-attempts:
+    get:
+      operationId: listRegistryOperationsOutboxAttempts
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated outbox delivery attempt history}
+        '400': {description: Invalid pagination cursor}
+        '403': {description: Policy denied}
+  /api/registry/operations/replicas:
+    get:
+      operationId: listRegistryOperationsReplicas
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated gateway replica membership and heartbeat state}
+        '400': {description: Invalid pagination cursor}
+        '403': {description: Policy denied}
+  /api/registry/operations/realtime-routes:
+    get:
+      operationId: listRegistryOperationsRealtimeRoutes
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated realtime route registry}
+        '400': {description: Invalid pagination cursor}
+        '403': {description: Policy denied}
+  /api/registry/operations/notifications:
+    get:
+      operationId: listRegistryOperationsNotifications
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Paginated realtime notification history}
+        '400': {description: Invalid pagination cursor}
+        '403': {description: Policy denied}
+  /api/registry/operations/broker-diagnostics:
+    get:
+      operationId: listRegistryOperationsBrokerDiagnostics
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Aggregate-only broker deduplication diagnostics}
+        '400': {description: Invalid pagination cursor}
+        '403': {description: Policy denied}
+  /api/registry/administration/users:
+    get:
+      operationId: listRegistryAdministrationUsers
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Administrator-only gateway user registry}
+        '400': {description: Invalid pagination cursor}
+        '403': {description: Policy denied}
+  /api/registry/administration/oauth-clients:
+    get:
+      operationId: listRegistryAdministrationOAuthClients
+      parameters:
+        - in: query
+          name: cursor
+          schema: {type: string, nullable: true}
+          description: Opaque keyset cursor returned by the previous page
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      responses:
+        '200': {description: Administrator-only safe OAuth client metadata}
+        '400': {description: Invalid pagination cursor}
+        '403': {description: Policy denied}
+
+  /api/host/usage/tasks/start:
+    post:
+      operationId: startHostUsageTask
+      summary: Durably start one LUP accounting task for one authenticated user message
+      description: Resolves one W3C trace from the explicit body identifier and inbound traceparent, rejects conflicts, and returns a bounded content-free Langfuse correlation projection.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [source_message_id, session_id]
+              properties:
+                source_message_id: {type: string, minLength: 1, maxLength: 512}
+                session_id: {type: string, minLength: 1, maxLength: 512}
+                trace_id:
+                  type: [string, 'null']
+                  minLength: 32
+                  maxLength: 32
+                  pattern: '^[0-9a-fA-F]{32}$'
+      responses:
+        '201': {description: New task start accepted with SDK receipt and bounded correlation projection}
+        '200': {description: Existing identical source-message task binding}
+        '401': {description: Missing or invalid principal bearer}
+        '403': {description: Policy denied}
+        '409': {description: Source message binding conflict or explicit/inbound W3C trace conflict}
+        '422': {description: Invalid or forbidden request fields}
+        '502': {description: LUP rejected or returned an invalid durable receipt}
+        '503': {description: LUP accounting or durable acceptance unavailable}
+
+  /api/host/usage/tasks/tool-calls:
+    post:
+      operationId: recordHostUsageToolCall
+      summary: Record one authenticated host-confirmed tool callback inside an existing task
+      description: Returns the task trace, deterministic one-way request, tool-call and command-session references, and an optional owner-scoped durable chat-context UUID for content-free Langfuse joining.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [source_message_id, session_id, callback_id, tool_call_id]
+              properties:
+                source_message_id: {type: string, minLength: 1, maxLength: 512}
+                session_id: {type: string, minLength: 1, maxLength: 512}
+                callback_id: {type: string, minLength: 1, maxLength: 512}
+                tool_call_id: {type: string, minLength: 1, maxLength: 512}
+                command_session_id: {type: [string, 'null'], minLength: 1, maxLength: 512}
+                request_id: {type: [string, 'null'], minLength: 1, maxLength: 512}
+                occurred_at: {type: [string, 'null'], format: date-time}
+                usage: {type: [object, 'null']}
+      responses:
+        '201': {description: New tool callback accepted with observation and correlation join identifiers}
+        '200': {description: Existing identical callback}
+        '401': {description: Missing or invalid principal bearer}
+        '409': {description: Callback conflict, sealed phase or terminal task}
+        '422': {description: Invalid or forbidden request fields}
+        '503': {description: LUP accounting unavailable}
+
+  /api/host/usage/tasks/tool-phase/seal:
+    post:
+      operationId: sealHostUsageToolPhase
+      summary: Seal the host-declared last tool boundary without completing the task
+      description: Returns the same task trace/correlation lineage and a bounded seal-request reference.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [source_message_id, session_id]
+              properties:
+                source_message_id: {type: string, minLength: 1, maxLength: 512}
+                session_id: {type: string, minLength: 1, maxLength: 512}
+                sealed_at: {type: [string, 'null'], format: date-time}
+      responses:
+        '201': {description: New tool-phase seal accepted}
+        '200': {description: Existing identical seal}
+        '401': {description: Missing or invalid principal bearer}
+        '409': {description: Seal conflict or terminal task}
+        '422': {description: Invalid or forbidden request fields}
+        '503': {description: LUP accounting unavailable}
+
+  /api/host/usage/tasks/final-response/complete:
+    post:
+      operationId: completeHostFinalResponse
+      summary: Complete an existing task after explicit host acceptance or delivery of the final answer
+      description: Does not accept final-response content, is never inferred from an MCP tools/call response, and returns the same content-free trace/task/session/request correlation projection.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [source_message_id, session_id, callback_id, delivery_state, completion_mode]
+              properties:
+                source_message_id: {type: string, minLength: 1, maxLength: 512}
+                session_id: {type: string, minLength: 1, maxLength: 512}
+                callback_id: {type: string, minLength: 1, maxLength: 512}
+                delivery_state: {type: string, enum: [accepted, delivered]}
+                completion_mode: {type: string, enum: [provider_exact, host_observed, estimated_final_response, recovered]}
+                completed_at: {type: [string, 'null'], format: date-time}
+                request_id: {type: [string, 'null'], minLength: 1, maxLength: 512}
+                recovery_id: {type: [string, 'null'], minLength: 1, maxLength: 512}
+                usage: {type: [object, 'null'], description: Provider-exact numeric model/token measurement only}
+                final_response_estimate:
+                  type: [object, 'null']
+                  additionalProperties: false
+                  description: Numeric-only visible final-response metrics; raw response content is forbidden.
+                  required: [model, visible_character_count, visible_utf8_byte_count, visible_word_count]
+                  properties:
+                    model:
+                      type: object
+                      additionalProperties: false
+                      required: [provider, requested_model, resolved_model]
+                      properties:
+                        provider: {type: string, minLength: 1, maxLength: 128}
+                        requested_model: {type: string, minLength: 1, maxLength: 256}
+                        resolved_model: {type: string, minLength: 1, maxLength: 256}
+                        model_revision: {type: [string, 'null'], minLength: 1, maxLength: 256}
+                    visible_character_count: {type: integer, minimum: 0, maximum: 20000000}
+                    visible_utf8_byte_count: {type: integer, minimum: 0, maximum: 80000000}
+                    visible_word_count: {type: integer, minimum: 0, maximum: 20000000}
+      responses:
+        '201': {description: New terminal completion durably accepted}
+        '200': {description: Existing identical terminal callback}
+        '401': {description: Missing or invalid principal bearer}
+        '409': {description: Conflicting terminal outcome or unsealed tool phase}
+        '422': {description: Invalid, content-bearing or unsupported completion data}
+        '503': {description: LUP accounting unavailable}
+
+  /api/host/usage/tasks/final-response/abandon:
+    post:
+      operationId: abandonHostFinalResponse
+      summary: Abandon an existing task after an explicit host cancellation or failure signal
+      description: Returns the same content-free trace/task/session/request correlation projection as completion.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [source_message_id, session_id, callback_id, reason_code]
+              properties:
+                source_message_id: {type: string, minLength: 1, maxLength: 512}
+                session_id: {type: string, minLength: 1, maxLength: 512}
+                callback_id: {type: string, minLength: 1, maxLength: 512}
+                reason_code:
+                  type: string
+                  enum: [caller_cancelled, host_disconnected, timeout, process_crash, recovery_expired, policy_rejected]
+                abandoned_at: {type: [string, 'null'], format: date-time}
+      responses:
+        '201': {description: New terminal abandonment durably accepted}
+        '200': {description: Existing identical abandonment callback}
+        '401': {description: Missing or invalid principal bearer}
+        '409': {description: Conflicting terminal outcome}
+        '422': {description: Invalid or forbidden request fields}
+        '503': {description: LUP accounting unavailable}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    DeviceCreate:
+      type: object
+      required: [name, target]
+      properties:
+        name: {type: string}
+        target: {type: string, description: 'SSH target user@host:port'}
+        auth_type: {type: string, enum: [password, private_key, agent], default: password}
+        password: {type: [string, 'null'], writeOnly: true}
+        private_key: {type: [string, 'null'], writeOnly: true}
+        passphrase: {type: [string, 'null'], writeOnly: true}
+        sudo_password:
+          type: [string, 'null']
+          writeOnly: true
+          description: Separate sudo password; nonempty and without line breaks or NUL.
+        verify_connection: {type: boolean, default: false}
+    DeviceUpdate:
+      type: object
+      properties:
+        name: {type: [string, 'null']}
+        target: {type: [string, 'null']}
+        auth_type: {type: [string, 'null'], enum: [password, private_key, agent, null]}
+        password: {type: [string, 'null'], writeOnly: true}
+        private_key: {type: [string, 'null'], writeOnly: true}
+        passphrase: {type: [string, 'null'], writeOnly: true}
+        sudo_password:
+          type: [string, 'null']
+          writeOnly: true
+          description: Omit to preserve, supply a nonempty value to replace, or null to clear. Auth method changes clear it unless explicitly replaced.

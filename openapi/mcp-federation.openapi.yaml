@@ -1,0 +1,3699 @@
+openapi: 3.1.0
+info:
+  title: ChatGPT Gateway MCP Federation Control Plane
+  version: 2.4.0
+  description: Machine-readable MCP federation, presentation-profile, immutable projection,
+    tenant-scoped hybrid catalog retrieval and roots control-plane contract.
+paths:
+  /api/mcp/credential-bindings:
+    post:
+      tags:
+      - mcp-federation
+      summary: Create Credential Binding
+      operationId: create_credential_binding_api_mcp_credential_bindings_post
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpCredentialBindingCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCredentialBindingOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - mcp-federation
+      summary: List Credential Bindings
+      operationId: list_credential_bindings_api_mcp_credential_bindings_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpCredentialBindingOut'
+                title: Response List Credential Bindings Api Mcp Credential Bindings
+                  Get
+  /api/mcp/servers:
+    post:
+      tags:
+      - mcp-federation
+      summary: Create Server
+      operationId: create_server_api_mcp_servers_post
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpServerCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - mcp-federation
+      summary: List Servers
+      operationId: list_servers_api_mcp_servers_get
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpServerOut'
+                title: Response List Servers Api Mcp Servers Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}:
+    get:
+      tags:
+      - mcp-federation
+      summary: Get Server
+      operationId: get_server_api_mcp_servers__server_id__get
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - mcp-federation
+      summary: Update Server
+      operationId: update_server_api_mcp_servers__server_id__patch
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpServerUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - mcp-federation
+      summary: Disable Server
+      operationId: disable_server_api_mcp_servers__server_id__delete
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: integer
+          minimum: 0
+          title: If-Match
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}/authorize:
+    post:
+      tags:
+      - mcp-federation
+      summary: Authorize Server
+      operationId: authorize_server_api_mcp_servers__server_id__authorize_post
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpServerCommand'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}/refresh:
+    post:
+      tags:
+      - mcp-federation
+      summary: Refresh Server
+      operationId: refresh_server_api_mcp_servers__server_id__refresh_post
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpServerCommand'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}/test:
+    post:
+      tags:
+      - mcp-federation
+      summary: Test Server Control Plane
+      operationId: test_server_control_plane_api_mcp_servers__server_id__test_post
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerHealthOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}/policy:
+    get:
+      tags:
+      - mcp-federation
+      summary: Get Server Policy
+      operationId: get_server_policy_api_mcp_servers__server_id__policy_get
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/McpFederationPolicyOut'
+                - type: 'null'
+                title: Response Get Server Policy Api Mcp Servers  Server Id  Policy
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - mcp-federation
+      summary: Update Server Policy
+      operationId: update_server_policy_api_mcp_servers__server_id__policy_put
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpFederationPolicyUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpFederationPolicyOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}/tools:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Server Tools
+      operationId: list_server_tools_api_mcp_servers__server_id__tools_get
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpToolOut'
+                title: Response List Server Tools Api Mcp Servers  Server Id  Tools
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/tools/{tool_id}/revisions:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Tool Revisions
+      operationId: list_tool_revisions_api_mcp_tools__tool_id__revisions_get
+      parameters:
+      - name: tool_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Tool Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpToolRevisionOut'
+                title: Response List Tool Revisions Api Mcp Tools  Tool Id  Revisions
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/revisions/{revision_id}/classification:
+    put:
+      tags:
+      - mcp-federation
+      summary: Classify Tool Revision
+      operationId: classify_tool_revision_api_mcp_revisions__revision_id__classification_put
+      parameters:
+      - name: revision_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Revision Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpToolRevisionClassification'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpToolRevisionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/tools/{tool_id}/exposure:
+    get:
+      tags:
+      - mcp-federation
+      summary: Get Tool Exposure
+      operationId: get_tool_exposure_api_mcp_tools__tool_id__exposure_get
+      parameters:
+      - name: tool_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Tool Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/McpToolExposureOut'
+                - type: 'null'
+                title: Response Get Tool Exposure Api Mcp Tools  Tool Id  Exposure
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - mcp-federation
+      summary: Update Tool Exposure
+      operationId: update_tool_exposure_api_mcp_tools__tool_id__exposure_patch
+      parameters:
+      - name: tool_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Tool Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpToolExposureUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpToolExposureOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/resources:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Resource Capabilities
+      operationId: list_resource_capabilities_api_mcp_resources_get
+      parameters:
+      - name: server_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Server Id
+      - name: entity_kind
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Entity Kind
+      - name: lifecycle_state
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Lifecycle State
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 200
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpCapabilityEntityOut'
+                title: Response List Resource Capabilities Api Mcp Resources Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/resources/{entity_id}/revisions:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Resource Revision History
+      operationId: list_resource_revision_history_api_mcp_resources__entity_id__revisions_get
+      parameters:
+      - name: entity_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Entity Id
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 100
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpCapabilityEntityRevisionOut'
+                title: Response List Resource Revision History Api Mcp Resources  Entity
+                  Id  Revisions Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/resources/{entity_id}/exposure:
+    get:
+      tags:
+      - mcp-federation
+      summary: Get Resource Exposure
+      operationId: get_resource_exposure_api_mcp_resources__entity_id__exposure_get
+      parameters:
+      - name: entity_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Entity Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/McpCapabilityExposureOut'
+                - type: 'null'
+                title: Response Get Resource Exposure Api Mcp Resources  Entity Id  Exposure
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - mcp-federation
+      summary: Update Resource Exposure
+      operationId: update_resource_exposure_api_mcp_resources__entity_id__exposure_patch
+      parameters:
+      - name: entity_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Entity Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpCapabilityExposureUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCapabilityExposureOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/invocations:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Invocations
+      operationId: list_invocations_api_mcp_invocations_get
+      parameters:
+      - name: server_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Server Id
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 100
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpInvocationOut'
+                title: Response List Invocations Api Mcp Invocations Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/runtime-connections:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Runtime Connections
+      operationId: list_runtime_connections_api_mcp_runtime_connections_get
+      parameters:
+      - name: server_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Server Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpRuntimeConnectionOut'
+                title: Response List Runtime Connections Api Mcp Runtime Connections
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/catalog-index-generations:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Catalog Index Generations Endpoint
+      operationId: list_catalog_index_generations_endpoint_api_mcp_catalog_index_generations_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/McpCatalogIndexGenerationOut'
+                type: array
+                title: Response List Catalog Index Generations Endpoint Api Mcp Catalog
+                  Index Generations Get
+    post:
+      tags:
+      - mcp-federation
+      summary: Build Catalog Index Generation Endpoint
+      operationId: build_catalog_index_generation_endpoint_api_mcp_catalog_index_generations_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpCatalogIndexBuildInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCatalogIndexGenerationOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/catalog-index-generations/{generation_id}:
+    get:
+      tags:
+      - mcp-federation
+      summary: Get Catalog Index Generation Endpoint
+      operationId: get_catalog_index_generation_endpoint_api_mcp_catalog_index_generations__generation_id__get
+      parameters:
+      - name: generation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Generation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCatalogIndexGenerationOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/catalog-index-generations/{generation_id}/activate:
+    post:
+      tags:
+      - mcp-federation
+      summary: Activate Catalog Index Generation Endpoint
+      operationId: activate_catalog_index_generation_endpoint_api_mcp_catalog_index_generations__generation_id__activate_post
+      parameters:
+      - name: generation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Generation Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpCatalogIndexCommand'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCatalogIndexGenerationOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/catalog-index-generations/{generation_id}/rollback:
+    post:
+      tags:
+      - mcp-federation
+      summary: Rollback Catalog Index Generation Endpoint
+      operationId: rollback_catalog_index_generation_endpoint_api_mcp_catalog_index_generations__generation_id__rollback_post
+      parameters:
+      - name: generation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Generation Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpCatalogIndexCommand'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCatalogIndexGenerationOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/presentation-profiles:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Presentation Profiles
+      operationId: list_presentation_profiles_api_mcp_presentation_profiles_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/mcp/deferred-native/profile:
+    get:
+      tags:
+      - mcp-federation
+      summary: Get Deferred Native Profile
+      operationId: get_deferred_native_profile_api_mcp_deferred_native_profile_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/mcp/oauth-clients/presentation:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Oauth Client Presentations
+      operationId: list_oauth_client_presentations_api_mcp_oauth_clients_presentation_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/mcp/oauth-clients/{client_id}/presentation:
+    patch:
+      tags:
+      - mcp-federation
+      summary: Patch Oauth Client Presentation
+      operationId: patch_oauth_client_presentation_api_mcp_oauth_clients__client_id__presentation_patch
+      parameters:
+      - name: client_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Client Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpOAuthPresentationUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/projection-generations:
+    get:
+      tags:
+      - mcp-federation
+      summary: List Projection Generations Endpoint
+      operationId: list_projection_generations_endpoint_api_mcp_projection_generations_get
+      parameters:
+      - name: profile_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Profile Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - mcp-federation
+      summary: Create Projection Generation Endpoint
+      operationId: create_projection_generation_endpoint_api_mcp_projection_generations_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpProjectionCandidateCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/projection-generations/{generation_id}:
+    get:
+      tags:
+      - mcp-federation
+      summary: Get Projection Generation Endpoint
+      operationId: get_projection_generation_endpoint_api_mcp_projection_generations__generation_id__get
+      parameters:
+      - name: generation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Generation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/projection-generations/{generation_id}/publish:
+    post:
+      tags:
+      - mcp-federation
+      summary: Publish Projection Generation Endpoint
+      operationId: publish_projection_generation_endpoint_api_mcp_projection_generations__generation_id__publish_post
+      parameters:
+      - name: generation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Generation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/projection-generations/{generation_id}/rollback:
+    post:
+      tags:
+      - mcp-federation
+      summary: Rollback Projection Generation Endpoint
+      operationId: rollback_projection_generation_endpoint_api_mcp_projection_generations__generation_id__rollback_post
+      parameters:
+      - name: generation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Generation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/projection-generations/{generation_id}/verify:
+    post:
+      tags:
+      - mcp-federation
+      summary: Verify Projection Generation Endpoint
+      operationId: verify_projection_generation_endpoint_api_mcp_projection_generations__generation_id__verify_post
+      parameters:
+      - name: generation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Generation Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpProjectionVerificationCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/credential-bindings/material:
+    post:
+      tags:
+      - mcp-upstream
+      summary: Create Material Binding
+      operationId: create_material_binding_api_mcp_credential_bindings_material_post
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpCredentialMaterialCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCredentialBindingOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/credential-bindings/{binding_id}/rotate:
+    post:
+      tags:
+      - mcp-upstream
+      summary: Rotate Material Binding
+      operationId: rotate_material_binding_api_mcp_credential_bindings__binding_id__rotate_post
+      parameters:
+      - name: binding_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Binding Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpCredentialMaterialRotate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCredentialBindingOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/credential-bindings/{binding_id}/revoke:
+    post:
+      tags:
+      - mcp-upstream
+      summary: Revoke Material Binding
+      operationId: revoke_material_binding_api_mcp_credential_bindings__binding_id__revoke_post
+      parameters:
+      - name: binding_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Binding Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpCredentialCommand'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCredentialBindingOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}/oauth/discover:
+    post:
+      tags:
+      - mcp-upstream
+      summary: Oauth Discover
+      operationId: oauth_discover_api_mcp_servers__server_id__oauth_discover_post
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpOAuthDiscoveryRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpOAuthDiscoveryOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}/oauth/start:
+    post:
+      tags:
+      - mcp-upstream
+      summary: Oauth Start
+      operationId: oauth_start_api_mcp_servers__server_id__oauth_start_post
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpOAuthAuthorizationStart'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpOAuthAuthorizationStarted'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/oauth/complete:
+    post:
+      tags:
+      - mcp-upstream
+      summary: Oauth Complete
+      operationId: oauth_complete_api_mcp_oauth_complete_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpOAuthAuthorizationComplete'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCredentialBindingOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}/runtime-call:
+    post:
+      tags:
+      - mcp-upstream
+      summary: Runtime Call
+      operationId: runtime_call_api_mcp_servers__server_id__runtime_call_post
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 160
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpUpstreamCallInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpUpstreamCallOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/root-grants:
+    get:
+      tags:
+      - mcp-federation
+      summary: Get Root Grants
+      operationId: get_root_grants_api_mcp_root_grants_get
+      parameters:
+      - name: server_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Server Id
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpRootGrantOut'
+                title: Response Get Root Grants Api Mcp Root Grants Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/servers/{server_id}/roots/sync:
+    post:
+      tags:
+      - mcp-federation
+      summary: Sync Gateway Roots
+      operationId: sync_gateway_roots_api_mcp_servers__server_id__roots_sync_post
+      parameters:
+      - name: server_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Server Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpGatewayRootsSync'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpRootGrantOut'
+                title: Response Sync Gateway Roots Api Mcp Servers  Server Id  Roots Sync Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mcp/root-grants/{grant_id}/review:
+    post:
+      tags:
+      - mcp-federation
+      summary: Review Root Grant Route
+      operationId: review_root_grant_route_api_mcp_root_grants__grant_id__review_post
+      parameters:
+      - name: grant_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Grant Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpRootGrantReview'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpRootGrantOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    McpGatewayRootsSync:
+      properties:
+        expected_server_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Server Version
+      additionalProperties: false
+      type: object
+      required:
+      - expected_server_version
+      title: McpGatewayRootsSync
+    McpRootGrantOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        server_id:
+          type: string
+          title: Server Id
+        runtime_connection_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Runtime Connection Id
+        root_uri_sha256:
+          type: string
+          title: Root Uri Sha256
+        root_uri_hint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Root Uri Hint
+        root_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Root Name
+        grant_scope:
+          type: string
+          title: Grant Scope
+        status:
+          type: string
+          title: Status
+        policy_generation:
+          type: integer
+          title: Policy Generation
+        version:
+          type: integer
+          title: Version
+        granted_by_subject:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Granted By Subject
+        granted_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Granted At
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Expires At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - server_id
+      - root_uri_sha256
+      - grant_scope
+      - status
+      - policy_generation
+      - version
+      - created_at
+      - updated_at
+      title: McpRootGrantOut
+    McpRootGrantReview:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Version
+        decision:
+          type: string
+          enum:
+          - approved
+          - revoked
+          title: Decision
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      - decision
+      title: McpRootGrantReview
+    McpCapabilityEntityOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        server_id:
+          type: string
+          title: Server Id
+        entity_kind:
+          type: string
+          title: Entity Kind
+        upstream_key:
+          type: string
+          title: Upstream Key
+        normalized_key:
+          type: string
+          title: Normalized Key
+        lifecycle_state:
+          type: string
+          title: Lifecycle State
+        current_revision_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Current Revision Id
+        version:
+          type: integer
+          title: Version
+        first_observed_at:
+          type: string
+          format: date-time
+          title: First Observed At
+        last_observed_at:
+          type: string
+          format: date-time
+          title: Last Observed At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - server_id
+      - entity_kind
+      - upstream_key
+      - normalized_key
+      - lifecycle_state
+      - version
+      - first_observed_at
+      - last_observed_at
+      - created_at
+      - updated_at
+      title: McpCapabilityEntityOut
+    McpCapabilityEntityRevisionOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        server_id:
+          type: string
+          title: Server Id
+        entity_id:
+          type: string
+          title: Entity Id
+        entity_kind:
+          type: string
+          title: Entity Kind
+        revision_number:
+          type: integer
+          title: Revision Number
+        descriptor:
+          additionalProperties: true
+          type: object
+          title: Descriptor
+        argument_schema:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Argument Schema
+        content_metadata:
+          additionalProperties: true
+          type: object
+          title: Content Metadata
+        schema_hash:
+          type: string
+          title: Schema Hash
+        protocol_version:
+          type: string
+          title: Protocol Version
+        catalog_generation:
+          type: integer
+          title: Catalog Generation
+        discovered_at:
+          type: string
+          format: date-time
+          title: Discovered At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - server_id
+      - entity_id
+      - entity_kind
+      - revision_number
+      - descriptor
+      - content_metadata
+      - schema_hash
+      - protocol_version
+      - catalog_generation
+      - discovered_at
+      - created_at
+      title: McpCapabilityEntityRevisionOut
+    McpCapabilityExposureOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        server_id:
+          type: string
+          title: Server Id
+        entity_id:
+          type: string
+          title: Entity Id
+        revision_id:
+          type: string
+          title: Revision Id
+        entity_kind:
+          type: string
+          title: Entity Kind
+        mode:
+          type: string
+          title: Mode
+        enabled:
+          type: boolean
+          title: Enabled
+        required_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Required Role
+        required_scope:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Required Scope
+        approval_class:
+          type: string
+          title: Approval Class
+        projection_generation:
+          type: integer
+          title: Projection Generation
+        policy_generation:
+          type: integer
+          title: Policy Generation
+        version:
+          type: integer
+          title: Version
+        reviewed_by_subject:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reviewed By Subject
+        reviewed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Reviewed At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - server_id
+      - entity_id
+      - revision_id
+      - entity_kind
+      - mode
+      - enabled
+      - approval_class
+      - projection_generation
+      - policy_generation
+      - version
+      - created_at
+      - updated_at
+      title: McpCapabilityExposureOut
+    McpCapabilityExposureUpdate:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 0.0
+          title: Expected Version
+        revision_id:
+          type: string
+          maxLength: 36
+          title: Revision Id
+        mode:
+          type: string
+          enum:
+          - hidden
+          - catalog_only
+          - native_projected
+          title: Mode
+        enabled:
+          type: boolean
+          title: Enabled
+        required_role:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Required Role
+        required_scope:
+          anyOf:
+          - type: string
+            maxLength: 160
+          - type: 'null'
+          title: Required Scope
+        approval_class:
+          type: string
+          enum:
+          - none
+          - operator
+          - quorum
+          - production
+          title: Approval Class
+        projection_generation:
+          type: integer
+          minimum: 0.0
+          title: Projection Generation
+          default: 0
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      - revision_id
+      - mode
+      - enabled
+      - approval_class
+      title: McpCapabilityExposureUpdate
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    McpCatalogIndexBuildInput:
+      properties:
+        model_key:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Model Key
+        model_version:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Model Version
+        server_id:
+          anyOf:
+          - type: string
+            maxLength: 36
+          - type: 'null'
+          title: Server Id
+      additionalProperties: false
+      type: object
+      required:
+      - model_key
+      - model_version
+      title: McpCatalogIndexBuildInput
+    McpCatalogIndexCommand:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Version
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      title: McpCatalogIndexCommand
+    McpCatalogIndexGenerationOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        scope_server_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scope Server Id
+        model_key:
+          type: string
+          title: Model Key
+        model_version:
+          type: string
+          title: Model Version
+        dimensions:
+          type: integer
+          title: Dimensions
+        generation:
+          type: integer
+          title: Generation
+        status:
+          type: string
+          title: Status
+        source_catalog_sha256:
+          type: string
+          title: Source Catalog Sha256
+        document_count:
+          type: integer
+          title: Document Count
+        supersedes_generation_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Supersedes Generation Id
+        created_by_subject:
+          type: string
+          title: Created By Subject
+        version:
+          type: integer
+          title: Version
+        activated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Activated At
+        retired_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Retired At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - model_key
+      - model_version
+      - dimensions
+      - generation
+      - status
+      - source_catalog_sha256
+      - document_count
+      - created_by_subject
+      - version
+      - created_at
+      - updated_at
+      title: McpCatalogIndexGenerationOut
+    McpCredentialBindingCreate:
+      properties:
+        binding_type:
+          type: string
+          enum:
+          - oauth
+          - service_account
+          - thin_client_local
+          title: Binding Type
+        provider:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Provider
+        secret_blob_id:
+          anyOf:
+          - type: string
+            maxLength: 36
+          - type: 'null'
+          title: Secret Blob Id
+        audience:
+          anyOf:
+          - type: string
+            maxLength: 512
+          - type: 'null'
+          title: Audience
+        scopes:
+          items:
+            type: string
+          type: array
+          maxItems: 100
+          title: Scopes
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+      additionalProperties: false
+      type: object
+      required:
+      - binding_type
+      title: McpCredentialBindingCreate
+    McpCredentialBindingOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        binding_type:
+          type: string
+          title: Binding Type
+        provider:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Provider
+        audience:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Audience
+        scopes:
+          items:
+            type: string
+          type: array
+          title: Scopes
+        status:
+          type: string
+          title: Status
+        version:
+          type: integer
+          title: Version
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+        rotated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Rotated At
+        revoked_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Revoked At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - binding_type
+      - scopes
+      - status
+      - version
+      - meta
+      - created_at
+      - updated_at
+      title: McpCredentialBindingOut
+    McpCredentialCommand:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Version
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      title: McpCredentialCommand
+    McpCredentialMaterialCreate:
+      properties:
+        binding_type:
+          type: string
+          enum:
+          - oauth
+          - service_account
+          title: Binding Type
+        provider:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Provider
+        audience:
+          anyOf:
+          - type: string
+            maxLength: 2083
+            minLength: 1
+            format: uri
+          - type: 'null'
+          title: Audience
+        issuer:
+          anyOf:
+          - type: string
+            maxLength: 2048
+          - type: 'null'
+          title: Issuer
+        scopes:
+          items:
+            type: string
+          type: array
+          maxItems: 100
+          title: Scopes
+        mode:
+          type: string
+          enum:
+          - bearer
+          - header
+          - oauth
+          title: Mode
+        access_token:
+          anyOf:
+          - type: string
+            format: password
+            writeOnly: true
+          - type: 'null'
+          title: Access Token
+        refresh_token:
+          anyOf:
+          - type: string
+            format: password
+            writeOnly: true
+          - type: 'null'
+          title: Refresh Token
+        token_endpoint:
+          anyOf:
+          - type: string
+            maxLength: 2083
+            minLength: 1
+            format: uri
+          - type: 'null'
+          title: Token Endpoint
+        client_id:
+          anyOf:
+          - type: string
+            maxLength: 512
+          - type: 'null'
+          title: Client Id
+        client_secret:
+          anyOf:
+          - type: string
+            format: password
+            writeOnly: true
+          - type: 'null'
+          title: Client Secret
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Expires At
+        header_name:
+          anyOf:
+          - type: string
+            maxLength: 120
+            minLength: 1
+          - type: 'null'
+          title: Header Name
+        header_value:
+          anyOf:
+          - type: string
+            format: password
+            writeOnly: true
+          - type: 'null'
+          title: Header Value
+      additionalProperties: false
+      type: object
+      required:
+      - binding_type
+      - mode
+      title: McpCredentialMaterialCreate
+    McpCredentialMaterialRotate:
+      properties:
+        binding_type:
+          type: string
+          enum:
+          - oauth
+          - service_account
+          title: Binding Type
+        provider:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Provider
+        audience:
+          anyOf:
+          - type: string
+            maxLength: 2083
+            minLength: 1
+            format: uri
+          - type: 'null'
+          title: Audience
+        issuer:
+          anyOf:
+          - type: string
+            maxLength: 2048
+          - type: 'null'
+          title: Issuer
+        scopes:
+          items:
+            type: string
+          type: array
+          maxItems: 100
+          title: Scopes
+        mode:
+          type: string
+          enum:
+          - bearer
+          - header
+          - oauth
+          title: Mode
+        access_token:
+          anyOf:
+          - type: string
+            format: password
+            writeOnly: true
+          - type: 'null'
+          title: Access Token
+        refresh_token:
+          anyOf:
+          - type: string
+            format: password
+            writeOnly: true
+          - type: 'null'
+          title: Refresh Token
+        token_endpoint:
+          anyOf:
+          - type: string
+            maxLength: 2083
+            minLength: 1
+            format: uri
+          - type: 'null'
+          title: Token Endpoint
+        client_id:
+          anyOf:
+          - type: string
+            maxLength: 512
+          - type: 'null'
+          title: Client Id
+        client_secret:
+          anyOf:
+          - type: string
+            format: password
+            writeOnly: true
+          - type: 'null'
+          title: Client Secret
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Expires At
+        header_name:
+          anyOf:
+          - type: string
+            maxLength: 120
+            minLength: 1
+          - type: 'null'
+          title: Header Name
+        header_value:
+          anyOf:
+          - type: string
+            format: password
+            writeOnly: true
+          - type: 'null'
+          title: Header Value
+        expected_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Version
+      additionalProperties: false
+      type: object
+      required:
+      - binding_type
+      - mode
+      - expected_version
+      title: McpCredentialMaterialRotate
+    McpFederationPolicyOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        server_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Server Id
+        trust_level:
+          type: string
+          title: Trust Level
+        allowed_action_classes:
+          items:
+            type: string
+          type: array
+          title: Allowed Action Classes
+        required_roles:
+          items:
+            type: string
+          type: array
+          title: Required Roles
+        required_scopes:
+          items:
+            type: string
+          type: array
+          title: Required Scopes
+        approval_mapping:
+          additionalProperties:
+            type: string
+          type: object
+          title: Approval Mapping
+        tool_allowlist:
+          items:
+            type: string
+          type: array
+          title: Tool Allowlist
+        tool_denylist:
+          items:
+            type: string
+          type: array
+          title: Tool Denylist
+        status:
+          type: string
+          title: Status
+        generation:
+          type: integer
+          title: Generation
+        version:
+          type: integer
+          title: Version
+        created_by_subject:
+          type: string
+          title: Created By Subject
+        updated_by_subject:
+          type: string
+          title: Updated By Subject
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - trust_level
+      - allowed_action_classes
+      - required_roles
+      - required_scopes
+      - approval_mapping
+      - tool_allowlist
+      - tool_denylist
+      - status
+      - generation
+      - version
+      - created_by_subject
+      - updated_by_subject
+      - created_at
+      - updated_at
+      title: McpFederationPolicyOut
+    McpFederationPolicyUpdate:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 0.0
+          title: Expected Version
+        trust_level:
+          type: string
+          enum:
+          - unreviewed
+          - restricted
+          - approved
+          - quarantined
+          - revoked
+          title: Trust Level
+        allowed_action_classes:
+          items:
+            type: string
+            enum:
+            - read
+            - write
+            - destructive
+            - production
+          type: array
+          maxItems: 4
+          title: Allowed Action Classes
+        required_roles:
+          items:
+            type: string
+          type: array
+          maxItems: 50
+          title: Required Roles
+        required_scopes:
+          items:
+            type: string
+          type: array
+          maxItems: 100
+          title: Required Scopes
+        approval_mapping:
+          additionalProperties:
+            type: string
+            enum:
+            - none
+            - operator
+            - quorum
+            - production
+          type: object
+          title: Approval Mapping
+        tool_allowlist:
+          items:
+            type: string
+          type: array
+          maxItems: 500
+          title: Tool Allowlist
+        tool_denylist:
+          items:
+            type: string
+          type: array
+          maxItems: 500
+          title: Tool Denylist
+        status:
+          type: string
+          enum:
+          - active
+          - disabled
+          title: Status
+          default: active
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      - trust_level
+      title: McpFederationPolicyUpdate
+    McpInvocationOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        actor_subject:
+          type: string
+          title: Actor Subject
+        gateway_tool_call_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Gateway Tool Call Id
+        correlation_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Correlation Id
+        server_id:
+          type: string
+          title: Server Id
+        tool_id:
+          type: string
+          title: Tool Id
+        revision_id:
+          type: string
+          title: Revision Id
+        schema_hash:
+          type: string
+          title: Schema Hash
+        action_class:
+          type: string
+          title: Action Class
+        arguments_redacted:
+          additionalProperties: true
+          type: object
+          title: Arguments Redacted
+        arguments_sha256:
+          type: string
+          title: Arguments Sha256
+        preparation_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Preparation Id
+        approval_request_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Approval Request Id
+        execution_permit_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Execution Permit Id
+        outcome:
+          type: string
+          title: Outcome
+        unknown_outcome:
+          type: boolean
+          title: Unknown Outcome
+        normalized_error_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Normalized Error Code
+        normalized_error_detail:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Normalized Error Detail
+        response_metadata:
+          additionalProperties: true
+          type: object
+          title: Response Metadata
+        response_sha256:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Response Sha256
+        started_at:
+          type: string
+          format: date-time
+          title: Started At
+        completed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Completed At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - actor_subject
+      - server_id
+      - tool_id
+      - revision_id
+      - schema_hash
+      - action_class
+      - arguments_redacted
+      - arguments_sha256
+      - outcome
+      - unknown_outcome
+      - response_metadata
+      - started_at
+      - created_at
+      title: McpInvocationOut
+    McpOAuthAuthorizationComplete:
+      properties:
+        state:
+          type: string
+          maxLength: 512
+          minLength: 20
+          title: State
+        code:
+          type: string
+          format: password
+          title: Code
+          writeOnly: true
+        iss:
+          anyOf:
+          - type: string
+            maxLength: 2048
+          - type: 'null'
+          title: Iss
+      additionalProperties: false
+      type: object
+      required:
+      - state
+      - code
+      title: McpOAuthAuthorizationComplete
+    McpOAuthAuthorizationStart:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Version
+        discovery_snapshot_id:
+          anyOf:
+          - type: string
+            maxLength: 36
+          - type: 'null'
+          title: Discovery Snapshot Id
+        authorization_server:
+          anyOf:
+          - type: string
+            maxLength: 2048
+          - type: 'null'
+          title: Authorization Server
+        authorization_endpoint:
+          anyOf:
+          - type: string
+            maxLength: 2083
+            minLength: 1
+            format: uri
+          - type: 'null'
+          title: Authorization Endpoint
+        token_endpoint:
+          anyOf:
+          - type: string
+            maxLength: 2083
+            minLength: 1
+            format: uri
+          - type: 'null'
+          title: Token Endpoint
+        client_id:
+          type: string
+          maxLength: 512
+          minLength: 1
+          title: Client Id
+        client_secret:
+          anyOf:
+          - type: string
+            format: password
+            writeOnly: true
+          - type: 'null'
+          title: Client Secret
+        redirect_uri:
+          type: string
+          maxLength: 2083
+          minLength: 1
+          format: uri
+          title: Redirect Uri
+        scopes:
+          items:
+            type: string
+          type: array
+          maxItems: 100
+          title: Scopes
+        audience:
+          anyOf:
+          - type: string
+            maxLength: 2083
+            minLength: 1
+            format: uri
+          - type: 'null'
+          title: Audience
+        extra_authorization_parameters:
+          additionalProperties:
+            type: string
+          type: object
+          title: Extra Authorization Parameters
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      - client_id
+      - redirect_uri
+      title: McpOAuthAuthorizationStart
+    McpOAuthAuthorizationStarted:
+      properties:
+        server_id:
+          type: string
+          title: Server Id
+        binding_id:
+          type: string
+          title: Binding Id
+        authorization_url:
+          type: string
+          title: Authorization Url
+        state:
+          type: string
+          title: State
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+      type: object
+      required:
+      - server_id
+      - binding_id
+      - authorization_url
+      - state
+      - expires_at
+      title: McpOAuthAuthorizationStarted
+    McpOAuthDiscoveryOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        server_id:
+          type: string
+          title: Server Id
+        resource:
+          type: string
+          title: Resource
+        resource_metadata_url:
+          type: string
+          title: Resource Metadata Url
+        authorization_server:
+          type: string
+          title: Authorization Server
+        authorization_server_metadata_url:
+          type: string
+          title: Authorization Server Metadata Url
+        discovery_mechanism:
+          type: string
+          title: Discovery Mechanism
+        authorization_endpoint:
+          type: string
+          title: Authorization Endpoint
+        token_endpoint:
+          type: string
+          title: Token Endpoint
+        registration_endpoint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Registration Endpoint
+        requested_scopes:
+          items:
+            type: string
+          type: array
+          title: Requested Scopes
+        proposed_scopes:
+          items:
+            type: string
+          type: array
+          title: Proposed Scopes
+        metadata_hash:
+          type: string
+          title: Metadata Hash
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - server_id
+      - resource
+      - resource_metadata_url
+      - authorization_server
+      - authorization_server_metadata_url
+      - discovery_mechanism
+      - authorization_endpoint
+      - token_endpoint
+      - requested_scopes
+      - proposed_scopes
+      - metadata_hash
+      - expires_at
+      - created_at
+      title: McpOAuthDiscoveryOut
+    McpOAuthDiscoveryRequest:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Version
+        requested_scopes:
+          items:
+            type: string
+          type: array
+          maxItems: 100
+          title: Requested Scopes
+        authorization_server:
+          anyOf:
+          - type: string
+            maxLength: 2083
+            minLength: 1
+            format: uri
+          - type: 'null'
+          title: Authorization Server
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      title: McpOAuthDiscoveryRequest
+    McpOAuthPresentationUpdate:
+      properties:
+        profile_id:
+          type: string
+          enum:
+          - chatgpt-stable
+          - developer-dynamic
+          - agent-restricted
+          title: Profile Id
+        presentation_mode:
+          anyOf:
+          - type: string
+            enum:
+            - catalog_broker
+            - deferred_native
+            - native_projected
+          - type: 'null'
+          title: Presentation Mode
+        presentation_capabilities:
+          anyOf:
+          - items:
+              type: string
+              enum:
+              - deferred_loading
+              - tool_search
+              - native_tools
+            type: array
+            maxItems: 20
+          - type: 'null'
+          title: Presentation Capabilities
+        workspace_plan:
+          anyOf:
+          - type: string
+            enum:
+            - none
+            - business
+            - enterprise
+            - edu
+          - type: 'null'
+          title: Workspace Plan
+        allowed_tool_names:
+          items:
+            type: string
+          type: array
+          maxItems: 1000
+          title: Allowed Tool Names
+      additionalProperties: false
+      type: object
+      required:
+      - profile_id
+      title: McpOAuthPresentationUpdate
+    McpProjectionCandidateCreate:
+      properties:
+        profile_id:
+          type: string
+          enum:
+          - chatgpt-stable
+          - developer-dynamic
+          - agent-restricted
+          title: Profile Id
+        exposure_ids:
+          anyOf:
+          - items:
+              type: string
+            type: array
+            maxItems: 500
+          - type: 'null'
+          title: Exposure Ids
+      additionalProperties: false
+      type: object
+      required:
+      - profile_id
+      title: McpProjectionCandidateCreate
+    McpProjectionVerificationCreate:
+      properties:
+        verification_kind:
+          type: string
+          enum:
+          - generic_tools_list_changed
+          - chatgpt_actions
+          - chatgpt_frozen_snapshot
+          - chatgpt_enterprise_refresh
+          - chatgpt_business_republish
+          title: Verification Kind
+        observed_schema_hash:
+          type: string
+          maxLength: 64
+          minLength: 64
+          title: Observed Schema Hash
+        evidence:
+          additionalProperties: true
+          type: object
+          title: Evidence
+      additionalProperties: false
+      type: object
+      required:
+      - verification_kind
+      - observed_schema_hash
+      title: McpProjectionVerificationCreate
+    McpRuntimeConnectionOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        server_id:
+          type: string
+          title: Server Id
+        thin_client_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Thin Client Id
+        runtime_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Runtime Id
+        connection_instance_id:
+          type: string
+          title: Connection Instance Id
+        supported_transports:
+          items:
+            type: string
+          type: array
+          title: Supported Transports
+        supported_protocol_versions:
+          items:
+            type: string
+          type: array
+          title: Supported Protocol Versions
+        state:
+          type: string
+          title: State
+        acknowledged_catalog_generation:
+          type: integer
+          title: Acknowledged Catalog Generation
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+        connected_at:
+          type: string
+          format: date-time
+          title: Connected At
+        last_seen_at:
+          type: string
+          format: date-time
+          title: Last Seen At
+        disconnected_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Disconnected At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - server_id
+      - connection_instance_id
+      - supported_transports
+      - supported_protocol_versions
+      - state
+      - acknowledged_catalog_generation
+      - meta
+      - connected_at
+      - last_seen_at
+      title: McpRuntimeConnectionOut
+    McpServerCommand:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Version
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      title: McpServerCommand
+    McpServerCreate:
+      properties:
+        display_name:
+          type: string
+          maxLength: 180
+          minLength: 1
+          title: Display Name
+        origin:
+          type: string
+          enum:
+          - gateway
+          - thin_client
+          title: Origin
+        transport:
+          type: string
+          enum:
+          - streamable_http
+          - legacy_sse
+          - stdio
+          - private_http
+          title: Transport
+        endpoint_url:
+          anyOf:
+          - type: string
+            maxLength: 2048
+          - type: 'null'
+          title: Endpoint Url
+        thin_client_id:
+          anyOf:
+          - type: string
+            maxLength: 36
+          - type: 'null'
+          title: Thin Client Id
+        runtime_id:
+          anyOf:
+          - type: string
+            maxLength: 160
+          - type: 'null'
+          title: Runtime Id
+        credential_binding_id:
+          anyOf:
+          - type: string
+            maxLength: 36
+          - type: 'null'
+          title: Credential Binding Id
+      additionalProperties: false
+      type: object
+      required:
+      - display_name
+      - origin
+      - transport
+      title: McpServerCreate
+    McpServerHealthOut:
+      properties:
+        server_id:
+          type: string
+          title: Server Id
+        status:
+          type: string
+          title: Status
+        trust_level:
+          type: string
+          title: Trust Level
+        catalog_generation:
+          type: integer
+          title: Catalog Generation
+        negotiated_protocol_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Negotiated Protocol Version
+        last_connected_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Connected At
+        last_catalog_refreshed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Catalog Refreshed At
+        latency_ms:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Latency Ms
+        tool_count:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Tool Count
+        session_id_present:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Session Id Present
+        circuit_state:
+          type: string
+          enum:
+          - closed
+          - open
+          - half_open
+          title: Circuit State
+          default: closed
+        normalized_error_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Normalized Error Code
+      type: object
+      required:
+      - server_id
+      - status
+      - trust_level
+      - catalog_generation
+      title: McpServerHealthOut
+    McpServerOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        origin:
+          type: string
+          title: Origin
+        thin_client_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Thin Client Id
+        runtime_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Runtime Id
+        local_server_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Local Server Id
+        display_name:
+          type: string
+          title: Display Name
+        normalized_slug:
+          type: string
+          title: Normalized Slug
+        transport:
+          type: string
+          title: Transport
+        endpoint_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Endpoint Url
+        credential_binding_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Credential Binding Id
+        status:
+          type: string
+          title: Status
+        trust_level:
+          type: string
+          title: Trust Level
+        quarantine_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Quarantine Reason
+        negotiated_protocol_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Negotiated Protocol Version
+        capabilities:
+          additionalProperties: true
+          type: object
+          title: Capabilities
+        catalog_generation:
+          type: integer
+          title: Catalog Generation
+        policy_generation:
+          type: integer
+          title: Policy Generation
+        version:
+          type: integer
+          title: Version
+        last_connected_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Connected At
+        last_catalog_refreshed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Catalog Refreshed At
+        disabled_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Disabled At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - origin
+      - display_name
+      - normalized_slug
+      - transport
+      - status
+      - trust_level
+      - capabilities
+      - catalog_generation
+      - policy_generation
+      - version
+      - created_at
+      - updated_at
+      title: McpServerOut
+    McpServerUpdate:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Version
+        display_name:
+          anyOf:
+          - type: string
+            maxLength: 180
+            minLength: 1
+          - type: 'null'
+          title: Display Name
+        credential_binding_id:
+          anyOf:
+          - type: string
+            maxLength: 36
+          - type: 'null'
+          title: Credential Binding Id
+        enabled:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Enabled
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      title: McpServerUpdate
+    McpToolExposureOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        server_id:
+          type: string
+          title: Server Id
+        tool_id:
+          type: string
+          title: Tool Id
+        revision_id:
+          type: string
+          title: Revision Id
+        mode:
+          type: string
+          title: Mode
+        projected_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Projected Name
+        enabled:
+          type: boolean
+          title: Enabled
+        required_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Required Role
+        required_scope:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Required Scope
+        approval_class:
+          type: string
+          title: Approval Class
+        projection_generation:
+          type: integer
+          title: Projection Generation
+        policy_generation:
+          type: integer
+          title: Policy Generation
+        version:
+          type: integer
+          title: Version
+        reviewed_by_subject:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reviewed By Subject
+        reviewed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Reviewed At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - server_id
+      - tool_id
+      - revision_id
+      - mode
+      - enabled
+      - approval_class
+      - projection_generation
+      - policy_generation
+      - version
+      - created_at
+      - updated_at
+      title: McpToolExposureOut
+    McpToolExposureUpdate:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 0.0
+          title: Expected Version
+        revision_id:
+          type: string
+          maxLength: 36
+          title: Revision Id
+        mode:
+          type: string
+          enum:
+          - hidden
+          - catalog_only
+          - native_projected
+          title: Mode
+        enabled:
+          type: boolean
+          title: Enabled
+        projected_name:
+          anyOf:
+          - type: string
+            maxLength: 255
+          - type: 'null'
+          title: Projected Name
+        required_role:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Required Role
+        required_scope:
+          anyOf:
+          - type: string
+            maxLength: 160
+          - type: 'null'
+          title: Required Scope
+        approval_class:
+          type: string
+          enum:
+          - none
+          - operator
+          - quorum
+          - production
+          title: Approval Class
+        projection_generation:
+          type: integer
+          minimum: 0.0
+          title: Projection Generation
+          default: 0
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      - revision_id
+      - mode
+      - enabled
+      - approval_class
+      title: McpToolExposureUpdate
+    McpToolOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        server_id:
+          type: string
+          title: Server Id
+        upstream_name:
+          type: string
+          title: Upstream Name
+        normalized_name:
+          type: string
+          title: Normalized Name
+        lifecycle_state:
+          type: string
+          title: Lifecycle State
+        current_revision_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Current Revision Id
+        version:
+          type: integer
+          title: Version
+        first_observed_at:
+          type: string
+          format: date-time
+          title: First Observed At
+        last_observed_at:
+          type: string
+          format: date-time
+          title: Last Observed At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - server_id
+      - upstream_name
+      - normalized_name
+      - lifecycle_state
+      - version
+      - first_observed_at
+      - last_observed_at
+      - created_at
+      - updated_at
+      title: McpToolOut
+    McpToolRevisionClassification:
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1.0
+          title: Expected Version
+        action_class:
+          type: string
+          enum:
+          - read
+          - write
+          - destructive
+          - production
+          title: Action Class
+        read_only_status:
+          type: string
+          enum:
+          - unverified
+          - verified
+          - rejected
+          title: Read Only Status
+      additionalProperties: false
+      type: object
+      required:
+      - expected_version
+      - action_class
+      - read_only_status
+      title: McpToolRevisionClassification
+    McpToolRevisionOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        owner_subject:
+          type: string
+          title: Owner Subject
+        server_id:
+          type: string
+          title: Server Id
+        tool_id:
+          type: string
+          title: Tool Id
+        revision_number:
+          type: integer
+          title: Revision Number
+        input_schema:
+          additionalProperties: true
+          type: object
+          title: Input Schema
+        output_schema:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Output Schema
+        sanitized_title:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sanitized Title
+        sanitized_description:
+          type: string
+          title: Sanitized Description
+        annotations:
+          additionalProperties: true
+          type: object
+          title: Annotations
+        schema_hash:
+          type: string
+          title: Schema Hash
+        protocol_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Protocol Version
+        catalog_generation:
+          type: integer
+          title: Catalog Generation
+        action_class:
+          type: string
+          title: Action Class
+        read_only_status:
+          type: string
+          title: Read Only Status
+        risk_evidence:
+          additionalProperties: true
+          type: object
+          title: Risk Evidence
+        version:
+          type: integer
+          title: Version
+        classified_by_subject:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Classified By Subject
+        classified_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Classified At
+        superseded_by_revision_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Superseded By Revision Id
+        discovered_at:
+          type: string
+          format: date-time
+          title: Discovered At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - owner_subject
+      - server_id
+      - tool_id
+      - revision_number
+      - input_schema
+      - sanitized_description
+      - annotations
+      - schema_hash
+      - catalog_generation
+      - action_class
+      - read_only_status
+      - risk_evidence
+      - version
+      - discovered_at
+      - created_at
+      title: McpToolRevisionOut
+    McpUpstreamCallInput:
+      properties:
+        revision_id:
+          type: string
+          maxLength: 36
+          minLength: 1
+          title: Revision Id
+        arguments:
+          additionalProperties: true
+          type: object
+          title: Arguments
+        timeout_seconds:
+          type: number
+          maximum: 300.0
+          minimum: 0.1
+          title: Timeout Seconds
+          default: 30.0
+      additionalProperties: false
+      type: object
+      required:
+      - revision_id
+      title: McpUpstreamCallInput
+    McpUpstreamCallOut:
+      properties:
+        revision_id:
+          type: string
+          title: Revision Id
+        schema_hash:
+          type: string
+          title: Schema Hash
+        result:
+          additionalProperties: true
+          type: object
+          title: Result
+        truncated:
+          type: boolean
+          title: Truncated
+        serialized_bytes:
+          type: integer
+          title: Serialized Bytes
+      type: object
+      required:
+      - revision_id
+      - schema_hash
+      - result
+      - truncated
+      - serialized_bytes
+      title: McpUpstreamCallOut
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError

@@ -1,0 +1,86 @@
+version: 1
+protocol_baseline: "2025-11-25"
+implementation_status: storage_and_negotiation_only
+capabilities:
+  tools:
+    methods: [tools/list, tools/call, notifications/tools/list_changed]
+    execution_status: production_read_only_pilot
+  resources:
+    methods: [resources/list, resources/templates/list, resources/read, resources/subscribe, resources/unsubscribe, notifications/resources/list_changed, notifications/resources/updated]
+    execution_status: phase_10_read_path_locally_qualified
+    public_methods: [resources/list, resources/templates/list, resources/read]
+    public_subscription_advertisement: false
+    internal_subscription_lifecycle: [resources/subscribe, resources/unsubscribe]
+    storage_entities: [resource, resource_template, subscription, capability_exposure]
+    authorization_separate_from_tool_exposure: true
+    public_uri_authority: gateway_opaque_exact_revision
+    upstream_uri_network_dereference_by_gateway: false
+    thin_client_capability: mcp_resources_v1
+  prompts:
+    methods: [prompts/list, prompts/get, notifications/prompts/list_changed, completion/complete]
+    execution_status: not_enabled
+    storage_entities: [prompt]
+  roots:
+    methods: [roots/list, notifications/roots/list_changed]
+    execution_status: locally_qualified_production_pending
+    storage_entities: [root_grant]
+    durable_contract: root-grant.schema.json
+    persistent_raw_uri: false
+    thin_client_capability: mcp_roots_v1
+    remote_protocols_enabled: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"]
+    remote_protocols_suppressed: ["2026-07-28"]
+    remote_authority_source: operator_process_config_plus_reviewed_grant
+    list_change_digest_deduplication: true
+  sampling:
+    methods: [sampling/createMessage]
+    execution_status: not_enabled
+    storage_entities: [interaction_consent]
+  elicitation:
+    methods: [elicitation/create]
+    execution_status: not_enabled
+    storage_entities: [interaction_consent]
+  tasks:
+    methods: [tasks/get, tasks/list, tasks/cancel, notifications/tasks/status]
+    execution_status: not_enabled
+    experimental: true
+    storage_entities: [federated_task]
+  logging:
+    methods: [logging/setLevel, notifications/message]
+    execution_status: not_enabled
+    storage_entities: [capability_event]
+ownership:
+  gateway_backend: [protocol_admission, capability_snapshots, entity_revisions, policy_state, normalized_events, audit]
+  thin_client: [local_process_definition, local_environment, local_secrets, local_transport]
+  upstream_server: [raw_capability_declarations, upstream_entity_payloads, upstream_task_identity]
+  chatgpt_presentation: [stable_broker_schema, reviewed_projection_generation]
+
+authorization_control_plane:
+  protected_resource_metadata: rfc9728
+  authorization_server_metadata: [rfc8414, openid_connect]
+  resource_indicator: rfc8707
+  client_registration_modes: [client_id_metadata_document, static_preregistered]
+  metadata_cache: expiry_and_issuer_pinning
+  incremental_scope_challenge: explicit_consent_required
+  credential_owner: gateway_backend
+  credential_material_client_visible: false
+
+rich_fidelity:
+  implementation_status: locally_qualified_production_pending
+  server_instructions:
+    stored: gateway_sanitized
+    trust: untrusted_advisory
+    prompt_injection_neutralization: true
+  tool_descriptor:
+    immutable_hash: canonical_source_descriptor_sha256
+    fields: [title, description, inputSchema, outputSchema, annotations, icons, execution.taskSupport, _meta]
+    component_meta_model_visible: false
+    task_execution_enabled: false
+  result_projection:
+    structured_content: schema_validated
+    content_blocks: [text, image, audio, resource_link, embedded_resource]
+    stable_content_ids: true
+    media_validation: [mime_allowlist, strict_base64, per_item_limit, total_result_limit]
+    resource_validation: [scheme_allowlist, credential_rejection, bounded_uri]
+    client_only_meta: redacted_from_model_payload_and_retained_in_invocation_evidence
+    deterministic_truncation: true
+  transport_parity: [remote, thin_client]

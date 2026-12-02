@@ -1,0 +1,632 @@
+asyncapi: 2.6.0
+info:
+  title: ChatGPT MCP SSH Gateway Events
+  version: 0.4.0
+defaultContentType: application/json
+servers:
+  jetstream:
+    url: nats://nats:4222
+    protocol: nats
+    description: >-
+      NATS JetStream. Concrete subjects are prefixed with gateway.events.;
+      event JSON payloads remain the flat versioned schemas below, while audit
+      and routing metadata is carried in NATS headers.
+channels:
+  gateway.user.authenticated.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/UserAuthenticated'
+  gateway.device.registered.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/DeviceRegistered'
+  gateway.workspace.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/WorkspaceCreated'
+  gateway.workspace.cloned.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/WorkspaceCloned'
+  gateway.thin_client.enrolled.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/ThinClientEnrolled'
+  gateway.access_grant.changed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AccessGrantChanged'
+  gateway.audit.recorded.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AuditRecorded'
+  gateway.command_session.started.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/CommandSessionStarted'
+  gateway.command_session.output.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/CommandSessionOutput'
+  gateway.command_session.finished.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/CommandSessionFinished'
+  gateway.command_session.terminated.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/CommandSessionTerminated'
+  gateway.agent.registered.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentRegistered'
+  gateway.agent.heartbeat.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentHeartbeat'
+  gateway.agent.unregistered.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentUnregistered'
+  gateway.collaboration.room.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/CollaborationRoomCreated'
+  gateway.agent.room_joined.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentRoomJoined'
+  gateway.agent.message.sent.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentMessageSent'
+  gateway.agent.message.acknowledged.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentMessageAcknowledged'
+  gateway.agent.command.issued.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentCommandIssued'
+  gateway.agent.command.acknowledged.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentCommandAcknowledged'
+  gateway.agent.command.accepted.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentCommandAccepted'
+  gateway.agent.command.completed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentCommandCompleted'
+  gateway.agent.command.cancelled.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentCommandCancelled'
+  gateway.work_item.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/WorkItemCreated'
+  gateway.work_item.claimed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/WorkItemClaimed'
+  gateway.work_item.updated.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/WorkItemUpdated'
+  gateway.resource_lease.acquired.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/ResourceLeaseAcquired'
+  gateway.resource_lease.renewed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/ResourceLeaseRenewed'
+  gateway.resource_lease.released.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/ResourceLeaseReleased'
+  gateway.agent.handoff.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentHandoffCreated'
+  gateway.agent.handoff.ready.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentHandoffReady'
+  gateway.agent.handoff.accepted.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentHandoffAccepted'
+  gateway.agent.integration.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentIntegrationCreated'
+  gateway.agent.integration.updated.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AgentIntegrationUpdated'
+  gateway.file_change.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/FileChangeCreated'
+  gateway.autonomy.policy.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyPolicyCreated'
+  gateway.autonomy.policy.updated.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyPolicyUpdated'
+  gateway.autonomy.control.changed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyControlChanged'
+  gateway.autonomy.assignment.proposed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyAssignmentProposed'
+  gateway.autonomy.assignment.applied.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyAssignmentApplied'
+  gateway.autonomy.approval.requested.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyApprovalRequested'
+  gateway.autonomy.approval.voted.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyApprovalVoted'
+  gateway.autonomy.permit.issued.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyPermitIssued'
+  gateway.autonomy.permit.claimed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyPermitClaimed'
+  gateway.autonomy.action.receipt.recorded.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyActionReceiptRecorded'
+  gateway.autonomy.recovery.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyRecoveryCreated'
+  gateway.autonomy.recovery.attempted.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyRecoveryAttempted'
+  gateway.autonomy.recovery.completed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyRecoveryCompleted'
+  gateway.autonomy.override.applied.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AutonomyOverrideApplied'
+  gateway.mcp.credential_binding.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpCredential_bindingCreated'
+  gateway.mcp.credential_binding.rotated.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpCredentialBindingRotated'
+  gateway.mcp.credential_binding.revoked.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpCredentialBindingRevoked'
+  gateway.mcp.oauth.authorization_started.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpOAuthAuthorizationStarted'
+  gateway.mcp.oauth.authorization_completed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpOAuthAuthorizationCompleted'
+  gateway.mcp.server.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpServerCreated'
+  gateway.mcp.server.updated.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpServerUpdated'
+  gateway.mcp.server.status_changed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpServerStatus_changed'
+  gateway.mcp.policy.created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpPolicyCreated'
+  gateway.mcp.policy.updated.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpPolicyUpdated'
+  gateway.mcp.catalog.refreshed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpCatalogRefreshed'
+  gateway.mcp.tool.revision_created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpToolRevision_created'
+  gateway.mcp.tool.classification_changed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpToolClassification_changed'
+  gateway.mcp.tool.exposure_changed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpToolExposure_changed'
+  gateway.mcp.invocation.started.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpInvocationStarted'
+  gateway.mcp.invocation.completed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpInvocationCompleted'
+  gateway.mcp.invocation.failed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpInvocationFailed'
+  gateway.mcp.projection.candidate_created.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpProjectionCandidateCreated'
+  gateway.mcp.projection.published.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpProjectionPublished'
+  gateway.mcp.projection.rolled_back.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpProjectionRolledBack'
+  gateway.mcp.projection.verified.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpProjectionVerified'
+  gateway.mcp.runtime.connected.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpRuntimeConnected'
+  gateway.mcp.runtime.disconnected.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpRuntimeDisconnected'
+  gateway.mcp.catalog.index_built.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpCatalogIndexBuilt'
+  gateway.mcp.catalog.index_activated.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpCatalogIndexActivated'
+  gateway.mcp.action.prepared.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpActionPrepared'
+  gateway.mcp.action.executed.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/McpActionExecuted'
+  gateway.affine.approval.projected.v1:
+    publish:
+      message:
+        $ref: '#/components/messages/AffineApprovalProjected'
+components:
+  messages:
+    McpCredential_bindingCreated:
+      name: gateway.mcp.credential_binding.created.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.credential_binding.created.v1.schema.json
+    McpCredentialBindingRotated:
+      name: gateway.mcp.credential_binding.rotated.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.credential_binding.rotated.v1.schema.json
+    McpCredentialBindingRevoked:
+      name: gateway.mcp.credential_binding.revoked.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.credential_binding.revoked.v1.schema.json
+    McpOAuthAuthorizationStarted:
+      name: gateway.mcp.oauth.authorization_started.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.oauth.authorization_started.v1.schema.json
+    McpOAuthAuthorizationCompleted:
+      name: gateway.mcp.oauth.authorization_completed.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.oauth.authorization_completed.v1.schema.json
+    McpServerCreated:
+      name: gateway.mcp.server.created.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.server.created.v1.schema.json
+    McpServerUpdated:
+      name: gateway.mcp.server.updated.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.server.updated.v1.schema.json
+    McpServerStatus_changed:
+      name: gateway.mcp.server.status_changed.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.server.status_changed.v1.schema.json
+    McpPolicyCreated:
+      name: gateway.mcp.policy.created.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.policy.created.v1.schema.json
+    McpPolicyUpdated:
+      name: gateway.mcp.policy.updated.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.policy.updated.v1.schema.json
+    McpCatalogRefreshed:
+      name: gateway.mcp.catalog.refreshed.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.catalog.refreshed.v1.schema.json
+    McpToolRevision_created:
+      name: gateway.mcp.tool.revision_created.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.tool.revision_created.v1.schema.json
+    McpToolClassification_changed:
+      name: gateway.mcp.tool.classification_changed.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.tool.classification_changed.v1.schema.json
+    McpToolExposure_changed:
+      name: gateway.mcp.tool.exposure_changed.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.tool.exposure_changed.v1.schema.json
+    McpInvocationStarted:
+      name: gateway.mcp.invocation.started.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.invocation.started.v1.schema.json
+    McpInvocationCompleted:
+      name: gateway.mcp.invocation.completed.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.invocation.completed.v1.schema.json
+    McpInvocationFailed:
+      name: gateway.mcp.invocation.failed.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.invocation.failed.v1.schema.json
+    McpProjectionCandidateCreated:
+      name: gateway.mcp.projection.candidate_created.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.projection.candidate_created.v1.schema.json
+    McpProjectionPublished:
+      name: gateway.mcp.projection.published.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.projection.published.v1.schema.json
+    McpProjectionRolledBack:
+      name: gateway.mcp.projection.rolled_back.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.projection.rolled_back.v1.schema.json
+    McpProjectionVerified:
+      name: gateway.mcp.projection.verified.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.projection.verified.v1.schema.json
+    McpRuntimeConnected:
+      name: gateway.mcp.runtime.connected.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.runtime.connected.v1.schema.json
+    McpRuntimeDisconnected:
+      name: gateway.mcp.runtime.disconnected.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.runtime.disconnected.v1.schema.json
+    McpCatalogIndexBuilt:
+      name: gateway.mcp.catalog.index_built.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.catalog.index_built.v1.schema.json
+    McpCatalogIndexActivated:
+      name: gateway.mcp.catalog.index_activated.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.catalog.index_activated.v1.schema.json
+    McpActionPrepared:
+      name: gateway.mcp.action.prepared.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.action.prepared.v1.schema.json
+    McpActionExecuted:
+      name: gateway.mcp.action.executed.v1
+      payload:
+        $ref: ../schemas/gateway.mcp.action.executed.v1.schema.json
+    AffineApprovalProjected:
+      name: gateway.affine.approval.projected.v1
+      payload:
+        $ref: ../schemas/gateway.affine.approval.projected.v1.schema.json
+    AutonomyPolicyCreated:
+      name: gateway.autonomy.policy.created.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.policy.created.v1.schema.json'
+    AutonomyPolicyUpdated:
+      name: gateway.autonomy.policy.updated.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.policy.updated.v1.schema.json'
+    AutonomyControlChanged:
+      name: gateway.autonomy.control.changed.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.control.changed.v1.schema.json'
+    AutonomyAssignmentProposed:
+      name: gateway.autonomy.assignment.proposed.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.assignment.proposed.v1.schema.json'
+    AutonomyAssignmentApplied:
+      name: gateway.autonomy.assignment.applied.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.assignment.applied.v1.schema.json'
+    AutonomyApprovalRequested:
+      name: gateway.autonomy.approval.requested.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.approval.requested.v1.schema.json'
+    AutonomyApprovalVoted:
+      name: gateway.autonomy.approval.voted.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.approval.voted.v1.schema.json'
+    AutonomyPermitIssued:
+      name: gateway.autonomy.permit.issued.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.permit.issued.v1.schema.json'
+    AutonomyPermitClaimed:
+      name: gateway.autonomy.permit.claimed.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.permit.claimed.v1.schema.json'
+    AutonomyActionReceiptRecorded:
+      name: gateway.autonomy.action.receipt.recorded.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.action.receipt.recorded.v1.schema.json'
+    AutonomyRecoveryCreated:
+      name: gateway.autonomy.recovery.created.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.recovery.created.v1.schema.json'
+    AutonomyRecoveryAttempted:
+      name: gateway.autonomy.recovery.attempted.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.recovery.attempted.v1.schema.json'
+    AutonomyRecoveryCompleted:
+      name: gateway.autonomy.recovery.completed.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.recovery.completed.v1.schema.json'
+    AutonomyOverrideApplied:
+      name: gateway.autonomy.override.applied.v1
+      payload:
+        $ref: '../schemas/gateway.autonomy.override.applied.v1.schema.json'
+    UserAuthenticated:
+      name: gateway.user.authenticated.v1
+      payload:
+        $ref: '../schemas/gateway.user.authenticated.v1.schema.json'
+    DeviceRegistered:
+      name: gateway.device.registered.v1
+      payload:
+        $ref: '../schemas/gateway.device.registered.v1.schema.json'
+    WorkspaceCreated:
+      name: gateway.workspace.created.v1
+      payload:
+        $ref: '../schemas/gateway.workspace.created.v1.schema.json'
+    WorkspaceCloned:
+      name: gateway.workspace.cloned.v1
+      payload:
+        $ref: '../schemas/gateway.workspace.cloned.v1.schema.json'
+    ThinClientEnrolled:
+      name: gateway.thin_client.enrolled.v1
+      payload:
+        $ref: '../schemas/gateway.thin_client.enrolled.v1.schema.json'
+    AccessGrantChanged:
+      name: gateway.access_grant.changed.v1
+      payload:
+        $ref: '../schemas/gateway.access_grant.changed.v1.schema.json'
+    AuditRecorded:
+      name: gateway.audit.recorded.v1
+      payload:
+        $ref: '../schemas/gateway.audit.recorded.v1.schema.json'
+    CommandSessionStarted:
+      name: gateway.command_session.started.v1
+      payload:
+        $ref: '../schemas/gateway.command_session.started.v1.schema.json'
+    CommandSessionOutput:
+      name: gateway.command_session.output.v1
+      payload:
+        $ref: '../schemas/gateway.command_session.output.v1.schema.json'
+    CommandSessionFinished:
+      name: gateway.command_session.finished.v1
+      payload:
+        $ref: '../schemas/gateway.command_session.finished.v1.schema.json'
+    CommandSessionTerminated:
+      name: gateway.command_session.terminated.v1
+      payload:
+        $ref: '../schemas/gateway.command_session.terminated.v1.schema.json'
+    AgentRegistered:
+      name: gateway.agent.registered.v1
+      payload:
+        $ref: '../schemas/gateway.agent.registered.v1.schema.json'
+    AgentHeartbeat:
+      name: gateway.agent.heartbeat.v1
+      payload:
+        $ref: '../schemas/gateway.agent.heartbeat.v1.schema.json'
+    AgentUnregistered:
+      name: gateway.agent.unregistered.v1
+      payload:
+        $ref: '../schemas/gateway.agent.unregistered.v1.schema.json'
+    CollaborationRoomCreated:
+      name: gateway.collaboration.room.created.v1
+      payload:
+        $ref: '../schemas/gateway.collaboration.room.created.v1.schema.json'
+    AgentRoomJoined:
+      name: gateway.agent.room_joined.v1
+      payload:
+        $ref: '../schemas/gateway.agent.room_joined.v1.schema.json'
+    AgentMessageSent:
+      name: gateway.agent.message.sent.v1
+      payload:
+        $ref: '../schemas/gateway.agent.message.sent.v1.schema.json'
+    AgentMessageAcknowledged:
+      name: gateway.agent.message.acknowledged.v1
+      payload:
+        $ref: '../schemas/gateway.agent.message.acknowledged.v1.schema.json'
+    AgentCommandIssued:
+      name: gateway.agent.command.issued.v1
+      payload:
+        $ref: '../schemas/gateway.agent.command.issued.v1.schema.json'
+    AgentCommandAcknowledged:
+      name: gateway.agent.command.acknowledged.v1
+      payload:
+        $ref: '../schemas/gateway.agent.command.acknowledged.v1.schema.json'
+    AgentCommandAccepted:
+      name: gateway.agent.command.accepted.v1
+      payload:
+        $ref: '../schemas/gateway.agent.command.accepted.v1.schema.json'
+    AgentCommandCompleted:
+      name: gateway.agent.command.completed.v1
+      payload:
+        $ref: '../schemas/gateway.agent.command.completed.v1.schema.json'
+    AgentCommandCancelled:
+      name: gateway.agent.command.cancelled.v1
+      payload:
+        $ref: '../schemas/gateway.agent.command.cancelled.v1.schema.json'
+    WorkItemCreated:
+      name: gateway.work_item.created.v1
+      payload:
+        $ref: '../schemas/gateway.work_item.created.v1.schema.json'
+    WorkItemClaimed:
+      name: gateway.work_item.claimed.v1
+      payload:
+        $ref: '../schemas/gateway.work_item.claimed.v1.schema.json'
+    WorkItemUpdated:
+      name: gateway.work_item.updated.v1
+      payload:
+        $ref: '../schemas/gateway.work_item.updated.v1.schema.json'
+    ResourceLeaseAcquired:
+      name: gateway.resource_lease.acquired.v1
+      payload:
+        $ref: '../schemas/gateway.resource_lease.acquired.v1.schema.json'
+    ResourceLeaseRenewed:
+      name: gateway.resource_lease.renewed.v1
+      payload:
+        $ref: '../schemas/gateway.resource_lease.renewed.v1.schema.json'
+    ResourceLeaseReleased:
+      name: gateway.resource_lease.released.v1
+      payload:
+        $ref: '../schemas/gateway.resource_lease.released.v1.schema.json'
+    AgentHandoffCreated:
+      name: gateway.agent.handoff.created.v1
+      payload:
+        $ref: '../schemas/gateway.agent.handoff.created.v1.schema.json'
+    AgentHandoffReady:
+      name: gateway.agent.handoff.ready.v1
+      payload:
+        $ref: '../schemas/gateway.agent.handoff.ready.v1.schema.json'
+    AgentHandoffAccepted:
+      name: gateway.agent.handoff.accepted.v1
+      payload:
+        $ref: '../schemas/gateway.agent.handoff.accepted.v1.schema.json'
+    AgentIntegrationCreated:
+      name: gateway.agent.integration.created.v1
+      payload:
+        $ref: '../schemas/gateway.agent.integration.created.v1.schema.json'
+    AgentIntegrationUpdated:
+      name: gateway.agent.integration.updated.v1
+      payload:
+        $ref: '../schemas/gateway.agent.integration.updated.v1.schema.json'
+    FileChangeCreated:
+      name: gateway.file_change.created.v1
+      payload:
+        $ref: '../schemas/gateway.file_change.created.v1.schema.json'

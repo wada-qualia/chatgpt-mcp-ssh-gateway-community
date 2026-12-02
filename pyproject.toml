@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chatgpt-mcp-ssh-gateway"
+version = "0.13.43"
+description = "Perpetus Galaxy FastAPI gateway for ChatGPT MCP SSH and Docker workspaces."
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2,<3",
+  "alembic>=1.18,<2",
+  "SQLAlchemy>=2,<3",
+  "psycopg[binary]>=3.2,<4",
+  "PyJWT>=2.15,<3",
+  "cryptography>=50,<51",
+  "paramiko>=5,<6",
+  "httpx>=0.27,<1",
+  "httpcore>=1,<2",
+  "jsonschema>=4.23,<5",
+  "mcp>=2.2,<3",
+  "python-multipart>=0.0.9,<1",
+  "websockets>=12,<16",
+  "playwright>=1.55,<2",
+  "nats-py>=2.15,<3",
+  "nkeys>=0.2.1,<0.3",
+  "rich>=13,<15"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.0.3",
+  "pytest-cov>=6,<8",
+  "ruff>=0.6,<1"
+]
+
+[project.scripts]
+gateway-cli = "gateway_cli.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["services/gateway-api", "cli"]
+
+[tool.coverage.run]
+branch = true
+relative_files = true
+source = ["gateway_api", "gateway_cli"]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+skip_empty = true

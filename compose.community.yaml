@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: gateway
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: ${COMMUNITY_DB_PASSWORD:?Set COMMUNITY_DB_PASSWORD}
+    volumes:
+      - community-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gateway -d gateway"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    build: &community-build
+      context: .
+      target: community
+    environment: &community-environment
+      DATABASE_URL: postgresql+psycopg://gateway:${COMMUNITY_DB_PASSWORD:?Set COMMUNITY_DB_PASSWORD}@postgres:5432/gateway
+      PUBLIC_BASE_URL: ${COMMUNITY_PUBLIC_BASE_URL:-http://127.0.0.1:8000}
+      KEYCLOAK_ISSUER: ${COMMUNITY_KEYCLOAK_ISSUER:?Set COMMUNITY_KEYCLOAK_ISSUER}
+      KEYCLOAK_CLIENT_ID: ${COMMUNITY_KEYCLOAK_CLIENT_ID:?Set COMMUNITY_KEYCLOAK_CLIENT_ID}
+      KEYCLOAK_CLIENT_SECRET: ${COMMUNITY_KEYCLOAK_CLIENT_SECRET:?Set COMMUNITY_KEYCLOAK_CLIENT_SECRET}
+      GATEWAY_JWT_SECRET: ${COMMUNITY_JWT_SECRET:?Set COMMUNITY_JWT_SECRET}
+      GATEWAY_SECRET_KEY_FILE: /data/gateway-secret.key
+      WORKSPACE_ROOT: /workspace
+      COMMAND_SESSION_SPOOL_ROOT: /data/command-sessions
+    command: ["python", "-m", "gateway_api.schema_migrations", "upgrade"]
+    volumes:
+      - community-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  gateway:
+    build: *community-build
+    environment: *community-environment
+    ports:
+      - "127.0.0.1:${COMMUNITY_HTTP_PORT:-8000}:8000"
+    volumes:
+      - community-data:/data
+      - community-workspace:/workspace
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+volumes:
+  community-postgres:
+  community-data:
+  community-workspace:
